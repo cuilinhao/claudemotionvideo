@@ -5,7 +5,7 @@ import { AuthModal } from './AuthModal';
 import { AccountMenu, SupportChat } from './FidelityChrome';
 import { api, type User } from './lib/api';
 import type { AuthMode, Plan } from './lib/ui-types';
-import { trackPageView } from './lib/analytics';
+import { initPvuv, trackPageView } from './lib/analytics';
 import './fidelity-shared.css';
 import './motion-theme.css';
 
@@ -75,6 +75,7 @@ function ReferenceApp() {
   useEffect(() => {
     mounted.current = true;
     void refresh();trackPageView(location.pathname);
+    initPvuv();
     const focus=()=>{void refresh();};addEventListener('focus',focus);
     const click=(event: MouseEvent)=>{
       const button=(event.target as Element)?.closest<HTMLElement>('[data-checkout]');

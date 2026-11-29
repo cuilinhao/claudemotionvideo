@@ -12,7 +12,7 @@ function browser(url = 'https://cmotionvideo.com/', referrer = '') {
   vi.stubGlobal('window', page);
   vi.stubGlobal('document', {
     referrer,
-    createElement: () => ({}),
+    createElement: () => ({ dataset: {} }),
     head: { appendChild: (script: Record<string, unknown>) => scripts.push(script) },
   });
   return {
@@ -145,5 +145,49 @@ describe('production analytics', () => {
       page_location: 'https://www.cmotionvideo.com/blogs/small-movements',
       page_title: expect.stringContaining('Small movements'),
     }]);
+  });
+});
+
+describe('PVUV public-page tracking', () => {
+  const siteId = 'WesxLPrs';
+
+  beforeEach(() => {
+    vi.stubEnv('VITE_PVUV_SITE_ID', siteId);
+  });
+
+  it('loads the official tracker once on a public production page', async () => {
+    const state = browser('https://cmotionvideo.com/pricing/', 'https://www.google.com/');
+    const { initPvuv } = await import('../src/lib/analytics');
+    initPvuv();
+    initPvuv();
+    expect(state.scripts).toEqual([expect.objectContaining({
+      async: true,
+      src: 'https://www.pvuv.ai/f.js',
+      dataset: {
+        site: siteId,
+        api: 'https://in.pvuv.ai',
+        spa: 'false',
+        sensors: 'off',
+        downloads: 'off',
+        exitIntent: 'off',
+      },
+    })]);
+  });
+
+  it.each([
+    ['https://preview.workers.dev/', ''],
+    ['https://motionaivideo.com/', ''],
+    ['https://cmotionvideo.com/studio', ''],
+    ['https://cmotionvideo.com/reset-password', ''],
+    ['https://cmotionvideo.com/pricing?checkout=single-video', ''],
+    ['https://cmotionvideo.com/#token=private', ''],
+    ['https://cmotionvideo.com/', 'https://cmotionvideo.com/studio/v/example'],
+    ['https://cmotionvideo.com/', 'https://example.com/?token=private'],
+    ['https://cmotionvideo.com/', 'https://example.com/reset/private'],
+  ])('skips non-public contexts: %s from %s', async (url, referrer) => {
+    const state = browser(url, referrer);
+    const { initPvuv } = await import('../src/lib/analytics');
+    initPvuv();
+    expect(state.scripts).toEqual([]);
   });
 });

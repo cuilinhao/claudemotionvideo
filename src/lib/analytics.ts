@@ -58,6 +58,50 @@ function initialReferrer(raw: string): string {
   }
 }
 
+function isPublicPage(pathname: string): boolean {
+  const path = pathname.replace(/\/+$/, '') || '/';
+  return path !== '/studio' && pageTitles.has(path);
+}
+
+function isPublicReferrer(raw: string): boolean {
+  if (!raw) return true;
+  try {
+    const url = new URL(raw);
+    return (url.protocol === 'https:' || url.protocol === 'http:')
+      && !url.search && !url.hash && !url.username && !url.password
+      && (productionHosts.has(url.hostname) ? isPublicPage(url.pathname) : url.pathname === '/');
+  } catch {
+    return false;
+  }
+}
+
+let pvuvInitialized = false;
+
+export function initPvuv(): void {
+  const siteId = import.meta.env.VITE_PVUV_SITE_ID?.trim();
+  if (!import.meta.env.PROD || !siteId || pvuvInitialized || typeof window === 'undefined') return;
+
+  const { protocol, hostname, pathname, search, hash } = window.location;
+  // PVUV sends the original URL and referrer. Leave private routes and URL parameters out.
+  if (protocol !== 'https:' || !productionHosts.has(hostname) || !isPublicPage(pathname)
+    || search || hash || !isPublicReferrer(document.referrer)) return;
+
+  const script = document.createElement('script');
+  script.src = 'https://www.pvuv.ai/f.js';
+  script.async = true;
+  script.referrerPolicy = 'no-referrer';
+  Object.assign(script.dataset, {
+    site: siteId,
+    api: 'https://in.pvuv.ai',
+    spa: 'false',
+    sensors: 'off',
+    downloads: 'off',
+    exitIntent: 'off',
+  });
+  document.head.appendChild(script);
+  pvuvInitialized = true;
+}
+
 export function trackPageView(pathname: string): void {
   const measurementId = import.meta.env.VITE_GA_MEASUREMENT_ID?.trim();
   if (
