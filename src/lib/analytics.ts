@@ -33,6 +33,7 @@ const pageTitles = new Map([
   ['/opus-5-5-video-generator', 'Opus 5.5 Video Generator'],
   ['/blogs/opus-5-5-video-prompt-guide', 'Opus 5.5 Video Prompt Guide'],
   ['/blogs/opus-5-5-video-examples', 'Opus 5.5 Video Examples'],
+  ['/blogs/ai-motion-video-guide', 'AI 动效视频是什么？怎么做？为什么选 Claude Motion Video？'],
   ['/contact', 'Contact'],
   ['/blogs/writing-a-motion-brief', 'Writing a motion brief that keeps your product intact'],
   ['/blogs/from-screen-to-story', 'From one screen to a short product story'],

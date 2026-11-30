@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI 动效视频是什么？怎么做？为什么选 Claude Motion Video？</title>
+  <meta name="description" content="用三个例子学会制作 AI 动效视频：App 上线、限时促销和季度数据动画。对比 Claude Motion Video、Hera、Jitter、HeyGen 和 Runway 的做法、适用场景与价格。">
+  <link rel="canonical" href="https://cmotionvideo.com/blogs/ai-motion-video-guide">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:url" content="https://cmotionvideo.com/blogs/ai-motion-video-guide">
+  <meta property="og:title" content="AI 动效视频是什么？怎么做？为什么选 Claude Motion Video？">
+  <meta property="og:description" content="用三个例子学会制作 AI 动效视频：App 上线、限时促销和季度数据动画。对比 Claude Motion Video、Hera、Jitter、HeyGen 和 Runway 的做法、适用场景与价格。">
+  <meta property="og:image" content="https://cmotionvideo.com/demos/orbit-poster.jpg">
+  <meta property="og:image:alt" content="Orbit 应用宣传动效的一帧，展示应用界面卡片和柱状图">
+  <meta property="article:published_time" content="2026-11-30T00:00:00+08:00">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#faf9f5">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/favicon.svg">
+  <link href="/reference-assets/fonts.css" rel="stylesheet">
+  <link rel="stylesheet" href="/reference-assets/_astro/Base.CXy0q1tT.css">
+  <style>
+  .guide-comparison { display: block; overflow-x: auto; }
+  .guide-comparison th { min-width: 7em; }
+  </style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"AI 动效视频是什么？怎么做？为什么选 Claude Motion Video？","description":"用三个例子学会制作 AI 动效视频：App 上线、限时促销和季度数据动画。对比 Claude Motion Video、Hera、Jitter、HeyGen 和 Runway 的做法、适用场景与价格。","url":"https://cmotionvideo.com/blogs/ai-motion-video-guide","mainEntityOfPage":"https://cmotionvideo.com/blogs/ai-motion-video-guide","datePublished":"2026-11-30","dateModified":"2026-11-30","inLanguage":"zh-CN","author":{"@type":"Organization","name":"Claude Motion Video 团队"},"publisher":{"@type":"Organization","name":"Claude Motion Video","url":"https://cmotionvideo.com/"},"image":"https://cmotionvideo.com/demos/orbit-poster.jpg"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://cmotionvideo.com/"},{"@type":"ListItem","position":2,"name":"博客","item":"https://cmotionvideo.com/blogs"},{"@type":"ListItem","position":3,"name":"AI 动效视频是什么？怎么做？为什么选 Claude Motion Video？","item":"https://cmotionvideo.com/blogs/ai-motion-video-guide"}]}</script>
+</head>
+<body class="site-body"><header class="top"><div class="wrap"><a class="logo" href="/" aria-label="Claude Motion Video home"><img class="logo-mark" src="/favicon.svg" alt="" aria-hidden="true"><span class="logo-word">Claude Motion Video</span></a><nav class="nav"><a href="/studio">Studio</a><a href="/pricing">Pricing</a><a href="/blogs">Blogs</a></nav><div class="top-actions"><style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(a,s,c)=>s in a?g(a,s,{enumerable:!0,configurable:!0,writable:!0,value:c}):a[s]=c;var l=(a,s,c)=>w(a,typeof s!="symbol"?s+"":s,c);var E=new Set(["__proto__","constructor","prototype"]);{let a={0:t=>y(t),1:t=>c(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(c(t)),5:t=>new Set(c(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in a?a[p](e):void 0},c=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let r=this.querySelectorAll("astro-slot"),n={},d=this.querySelectorAll("template[data-astro-template]");for(let o of d){let i=o.closest(this.tagName);i!=null&&i.isSameNode(this)&&(n[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of r){let i=o.closest(this.tagName);i!=null&&i.isSameNode(this)&&(n[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let i=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(i+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${i}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),r.disconnect(),this.childrenConnectedCallback()},r=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});r.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let r=new URL(e,document.baseURI);return r.searchParams.set("astro-retry",Date.now().toString()),r.toString()}async importWithRetry(e){try{return await import(e)}catch(r){return await new Promise(n=>setTimeout(n,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let r=this.getAttribute("component-url"),n=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:r}});this.dispatchEvent(n)&&console.error(`[astro-island] Error hydrating ${r}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),r=this.getAttribute("client");if(Astro[r]===void 0){window.addEventListener(`astro:${r}`,()=>this.start(),{once:!0});return}try{await Astro[r](async()=>{let n=this.getAttribute("renderer-url");try{let[d,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),n?this.importWithRetry(n):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=d;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=d[h]}return this.hydrator=u,this.hydrate}catch(d){return this.handleHydrationError(d),()=>{}}},e,this)}catch(n){this.handleHydrationError(n)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><div id="cmv-account"></div></div><details class="mnav"><summary aria-label="Menu"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></summary><nav class="mnav-list"><a href="/studio">Studio</a><a href="/pricing">Pricing</a><a href="/blogs">Blogs</a></nav></details></div></header><main class="wrap blog">
+<header class="post-head">
+  <nav class="crumbs" aria-label="面包屑导航"><a href="/">首页</a><span aria-hidden="true">/</span><a href="/blogs">博客</a><span aria-hidden="true">/</span><span aria-current="page">AI 动效视频是什么？怎么做？为什么选 Claude Motion Video？</span></nav>
+  <h1>AI 动效视频是什么？怎么做？为什么选 Claude Motion Video？</h1>
+  <p class="lede">用三个例子学会制作 AI 动效视频：App 上线、限时促销和季度数据动画。对比 Claude Motion Video、Hera、Jitter、HeyGen 和 Runway 的做法、适用场景与价格。</p>
+  <p class="post-meta"><time datetime="2026-11-30">2026 年 11 月 30 日</time> · Claude Motion Video 团队</p>
+  <img class="post-cover" src="/demos/orbit-poster.jpg" alt="Orbit 应用宣传动效的一帧，展示应用界面卡片和柱状图" width="1920" height="1080" fetchpriority="high">
+</header>
+<div class="post-layout">
+  <aside class="toc" data-toc>
+    <details class="toc-m"><summary class="mono">本文目录</summary><nav aria-label="文章目录"><ol>
+  <li class="d2"><a href="#what-is-motion-video" data-toc-link="what-is-motion-video">一、AI 动效视频是什么？</a></li>
+  <li class="d2"><a href="#examples" data-toc-link="examples">二、怎么做？三个具体例子</a></li>
+  <li class="d2"><a href="#tools" data-toc-link="tools">三、海外常用的 AI 动效和视频工具，各有什么长处？</a></li>
+  <li class="d2"><a href="#when-to-choose" data-toc-link="when-to-choose">四、什么情况下值得选 Claude Motion Video？</a></li>
+  <li class="d2"><a href="#faq" data-toc-link="faq">常见问题</a></li>
+  <li class="d2"><a href="#sources" data-toc-link="sources">参考资料</a></li>
+</ol></nav></details>
+    <div class="toc-d"><p class="mono">本文目录</p><nav aria-label="文章目录"><ol>
+  <li class="d2"><a href="#what-is-motion-video" data-toc-link="what-is-motion-video">一、AI 动效视频是什么？</a></li>
+  <li class="d2"><a href="#examples" data-toc-link="examples">二、怎么做？三个具体例子</a></li>
+  <li class="d2"><a href="#tools" data-toc-link="tools">三、海外常用的 AI 动效和视频工具，各有什么长处？</a></li>
+  <li class="d2"><a href="#when-to-choose" data-toc-link="when-to-choose">四、什么情况下值得选 Claude Motion Video？</a></li>
+  <li class="d2"><a href="#faq" data-toc-link="faq">常见问题</a></li>
+  <li class="d2"><a href="#sources" data-toc-link="sources">参考资料</a></li>
+</ol></nav></div>
+  </aside>
+  <article class="prose">
+<p>App 下周上线，需要一条 15 秒的竖屏宣传片；手游要投放，得准备几版买量素材；双十一要做一条限时促销视频，或者季度数据要做成一段会动的图表——但团队里没人会 After Effects。这类需求，现在可以交给 AI 动效视频工具。</p>
+<p>下面用 App 上线、限时促销和季度数据三个例子，说明怎么写提示词、怎么检查成片，再对比几款海外工具各自适合的用途。Claude Motion Video 由我们团队开发，是基于 Anthropic 的 Claude Opus 5.5 模型的独立产品。</p>
+<h2 id="what-is-motion-video">一、AI 动效视频是什么？</h2>
+<p>一句话：<strong>用 AI 把一句话、一张截图或一张产品图，变成会动的标题、图形和界面动画。</strong></p>
+<p>“动效视频”（Motion Graphics）指的是由文字、图形、图标、界面和图表组成的动画，比如 App 宣传片里滑进来的界面、广告里跳动的价格、发布会上逐个出现的数据。它和拍出来的视频不一样：</p>
+<table>
+<thead>
+<tr>
+<th scope="col">类型</th>
+<th scope="col">画面里是什么</th>
+<th scope="col">常见用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>动效视频</td>
+<td>文字、图形、界面截图、图表、Logo 的动画</td>
+<td>App 上线、产品演示、促销广告、数据播报、讲解视频</td>
+</tr>
+<tr>
+<td>实拍／真人视频</td>
+<td>真实的人物、场景、物体</td>
+<td>口播、访谈、产品实拍、剧情短片</td>
+</tr>
+</tbody>
+</table>
+<p>现在用 AI 做视频，主要有两条路，理解了它们，就更容易看懂后面各家工具的差别：</p>
+<table>
+<thead>
+<tr>
+<th scope="col">做法</th>
+<th scope="col">怎么做</th>
+<th scope="col">好处</th>
+<th scope="col">代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>生成像素</td>
+<td>视频生成模型（如 Google Veo、Runway Gen-4.5）根据提示词直接“画”出每一帧</td>
+<td>能生成真实的人物、场景和光影，镜头感强</td>
+<td>画面里的文字、数字和界面细节不一定稳定；想改一个词，往往要整段重新生成</td>
+</tr>
+<tr>
+<td>写代码渲染</td>
+<td>AI 先写出动画代码，再由代码一帧一帧画出文字、形状和动作</td>
+<td>文字和界面清晰，位置、时间都可以精确修改，改一行字不用重做整条</td>
+<td>做不了逼真的真人和实景；画面风格以图形、排版和界面动画为主</td>
+</tr>
+</tbody>
+</table>
+<p>Claude Motion Video 走的是第二条路：Claude Opus 5.5 根据你的描述写出动画代码，你的浏览器负责预览和导出视频。</p>
+<p>最后提醒一点：不管哪种做法，AI 每次生成的结果都可能不同。导出前，逐个镜头检查文字、数字和顺序是否正确。</p>
+<h2 id="examples">二、怎么做？三个具体例子</h2>
+<p>下面用 Claude Motion Video 演示。写提示词和检查成片的方法，换成其他工具也一样适用。</p>
+<h3 id="app-launch">例子 1：用 App 截图做一条 15 秒竖屏上线视频</h3>
+<ol>
+<li><strong>准备截图</strong>：挑 1～3 张最能代表功能的界面截图。支持 PNG、JPEG、WebP，单张不超过 5 MB；一条视频最多放 4 张图。</li>
+<li><strong>打开 <a href="/studio">Studio</a>，上传截图并描述</strong>：比如写——“用这三张截图做一条 15 秒竖屏上线视频：开场出现 App 名‘FitDay’和口号‘每天 10 分钟，练出好状态’，然后依次展示三个界面，每个界面配一句功能说明，最后出现‘App Store 搜索 FitDay’。”</li>
+<li><strong>选格式和时长</strong>：比例选 9:16，时长选 15 秒，开始生成。生成完成后，可以直接在浏览器里看分镜和动画预览。</li>
+<li><strong>用对话修改</strong>：觉得哪里不对，直接说，比如“标题再大一点”“第二个界面停留久一点”。也可以先在时间轴上选中某个镜头，再描述想改的地方，把修改重点放在那一段。每次修改都会生成一个新版本，旧版本都保留，随时对比或退回。</li>
+<li><strong>加声音，导出</strong>：选一段内置音乐（或上传自己的音频），需要的话加一段 AI 配音，然后导出 1080p MP4。导出是在你的浏览器里逐帧完成的，完成前别关页面。</li>
+</ol>
+<p>这条视频的点数：15 秒 100 点，加 3 张图 100 点（第一张 60 点，之后每张 20 点），共 200 点；保留这三张图时，每次对话修改需要 40 点。无图修改需要 20 点，每新增一张参考图另加 20 点。生成一段配音需要 20 点。</p>
+<p>要注意：截图里的文字、界面和 Logo 是按原图整体移动的，工具不会自动把图里的人物或物体抠成单独的图层。</p>
+<h3 id="promotion">例子 2：不用图片，一句话做限时促销广告</h3>
+<ol>
+<li><strong>把要出现的文字写全</strong>：比如——“做一条 10 秒方形促销视频：黑底金字，先出现‘双十一限时 5 折’，数字 5 放大弹出，接着出现倒计时‘仅剩 3 天’，最后出现‘立即抢购’按钮，节奏要快。”</li>
+<li><strong>选 1:1、10 秒</strong>，开始生成。10 秒视频扣 80 点。</li>
+<li><strong>核对文字和数字</strong>：重点看折扣、日期、按钮文字有没有错字或漏字。画面文字会按你提示里的语言生成，用的是系统自带字体；如果品牌有指定字体，这一点要提前知道。</li>
+</ol>
+<p>需要竖屏投放时，同样的描述改成 9:16 再生成一版即可。</p>
+<h3 id="quarterly-data">例子 3：把季度数据做成 30 秒讲解动画</h3>
+<ol>
+<li><strong>给准确的数字</strong>：比如——“做一条 30 秒横屏数据视频：标题‘2026 Q3 增长回顾’；注册用户从 12 万增长到 30 万，用逐渐上升的柱状图；次月留存 45%，用环形图；最后一句‘感谢每一位用户’。”</li>
+<li><strong>选 16:9、30 秒</strong>，开始生成。30 秒视频扣 160 点。</li>
+<li><strong>逐个核对数字</strong>：AI 写的图表代码不一定和你的数字完全对得上，每个版本都要检查柱子高度、百分比和标签。</li>
+</ol>
+<p><strong>三个通用小技巧</strong>：提示词里写清楚比例、时长、镜头顺序，以及画面上要出现的每一句原文；修改时一次只提一两处，方便对比版本；导出前完整播放一遍，确认文字、数字和顺序。</p>
+<h2 id="tools">三、海外常用的 AI 动效和视频工具，各有什么长处？</h2>
+<p>做动效或 AI 视频的海外 SaaS 很多，我们选了四家定位各不相同的代表。下面的功能和价格都来自各家官网，核对时间是 2026 年 11 月 30 日。这里按做法、功能和价格来比较。如果你要选工具，可以拿同一条真实需求试做，再比较输出和修改成本。</p>
+<h3 id="hera">Hera：生成后按图层调整，适合品牌和设计团队</h3>
+<p><strong>它是什么</strong>：一个 AI 创意画布，把生成图片、设计和做动效放在一处。拖入参考图、写一段描述，就能生成动效。</p>
+<p><strong>主要优势</strong>：</p>
+<ul>
+<li><strong>生成结果是可编辑的图层</strong>：比如背景、光效、Logo、标题、按钮分层交付，像普通设计文件一样调整。</li>
+<li><strong>多出几版再挑</strong>：可以一次生成多个结果，对比、迭代，再修改喜欢的那版。</li>
+<li><strong>面向团队和开发者</strong>：官网提供 API 和 MCP 接入，并展示了 Autodesk、Dropbox、Reddit 等品牌。</li>
+<li><strong>可免费开始</strong>：官网首页有免费开始的入口，但没有列出套餐价格。</li>
+</ul>
+<p><strong>适合谁</strong>：要在 AI 生成之后逐层精修、配合品牌规范出图的设计和营销团队。</p>
+<h3 id="jitter">Jitter：设计师的网页版动效软件，AI 负责提速</h3>
+<p><strong>它是什么</strong>：一款在浏览器里用的动效设计工具，有画布和时间轴，可以导入 Figma 设计，团队实时协作和评论。近来加入了 AI 功能：AI 头脑风暴、自定义 AI 效果，以及付费版的图生视频。</p>
+<p><strong>主要优势</strong>：</p>
+<ul>
+<li><strong>精细控制</strong>：适合逐个调整关键帧和动作曲线。</li>
+<li><strong>导出格式多</strong>：免费版可导出视频、GIF、Lottie（720p、30fps，带水印）；Pro 支持 1080p、60fps，增加 ProRes、WebM，去水印；Max 支持 4K、120fps、透明背景、逐帧导出和批量导出。</li>
+<li><strong>团队协作</strong>：共享工作区、评论；Max 起有品牌套件。</li>
+</ul>
+<p><strong>价格</strong>：有免费版；付费版按编辑者订阅，年付比月付省 15%，具体价格以官网为准。</p>
+<p><strong>适合谁</strong>：有一定设计基础、要逐帧精修动效的设计师；需要 Lottie 或透明背景视频放进 App、网页的产品团队。</p>
+<h3 id="heygen">HeyGen：数字人口播加动效，一站做完讲解视频</h3>
+<p><strong>它是什么</strong>：知名的 AI 视频平台。粘贴脚本会自动拆成场景。在 Video Agent 的 Chat/Plan 模式里，可以用提示词生成脚本和分镜，并在渲染前审阅、编辑方案。</p>
+<p><strong>主要优势</strong>：</p>
+<ul>
+<li><strong>可以加 AI 数字人</strong>：画面里需要“有人在讲”的时候很方便。</li>
+<li><strong>配音和多语种</strong>：300 多种声音可选，也能克隆自己的声音，配音自动对齐每个场景；视频翻译支持 175 种以上语言和方言。</li>
+<li><strong>模板多</strong>：可以改颜色、字体和 Logo；Pro 套餐可导出 4K。</li>
+</ul>
+<p><strong>价格</strong>：免费版每月 3 个视频，带水印，每个最长 1 分钟；Creator 套餐 US$29／月，年付合 US$24／月，每月 600 点，最高 1080p 导出。</p>
+<p><strong>适合谁</strong>：需要数字人口播、多语种版本，或者要做一两分钟讲解视频的市场、培训和销售团队。</p>
+<h3 id="runway">Runway：生成真实画面的视频模型平台</h3>
+<p><strong>它是什么</strong>：AI 视频生成平台，集成了多款视频模型，包括自家的 Gen-4.5、Aleph，以及 Kling、Seedance 等；所有付费方案都能用全部视频和图像模型。</p>
+<p><strong>主要优势</strong>：</p>
+<ul>
+<li><strong>画面真实</strong>：真人、实景、光影和镜头运动，是视频生成模型的强项。</li>
+<li><strong>模型选择多</strong>：一个账号里切换不同模型，比较效果。</li>
+<li><strong>高画质输出</strong>：Standard 起支持 4K 放大，Max 支持 HDR、ProRes 输出。</li>
+</ul>
+<p><strong>价格</strong>：免费账号一次性送 125 点；Standard 常规年付折合 US$12／月，每月 625 点，约够生成 52 秒 Gen-4.5 视频。Pro 每月 2,250 点，Max 每月 9,500 点。</p>
+<p><strong>适合谁</strong>：需要真人、实景、产品实拍质感或电影感镜头的创作者和广告团队。</p>
+<h3 id="tool-comparison">一张表看懂</h3>
+<table class="guide-comparison" tabindex="0" aria-labelledby="tool-comparison">
+<thead>
+<tr>
+<th scope="col">工具</th>
+<th scope="col">最擅长</th>
+<th scope="col">怎么做</th>
+<th scope="col">生成后怎么改</th>
+<th scope="col">免费</th>
+<th scope="col">付费参考</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Claude Motion Video</strong></td>
+<td>文字、界面、产品图的动效短片（最长 30 秒）</td>
+<td>一句话 + 最多 4 张参考图，AI 写代码渲染</td>
+<td>对话修改，可选中单个镜头改，版本全部保留</td>
+<td>注册不送免费生成；US$5 可单次买 1 条</td>
+<td>Starter US$19.9／月，1,500 点</td>
+</tr>
+<tr>
+<td>Hera</td>
+<td>生成后按图层精修的品牌动效</td>
+<td>提示词 + 参考图，AI 画布</td>
+<td>按图层编辑，多版对比</td>
+<td>可免费开始</td>
+<td>官网首页未列价格</td>
+</tr>
+<tr>
+<td>Jitter</td>
+<td>设计师精修动效，Lottie／透明背景</td>
+<td>手动设计 + AI 辅助</td>
+<td>时间轴、关键帧逐帧调</td>
+<td>免费版 720p、带水印</td>
+<td>按编辑者订阅</td>
+</tr>
+<tr>
+<td>HeyGen</td>
+<td>数字人口播、多语种讲解视频</td>
+<td>脚本或提示词，自动分场景</td>
+<td>编辑每个场景、模板</td>
+<td>每月 3 个，带水印</td>
+<td>US$29／月起</td>
+</tr>
+<tr>
+<td>Runway</td>
+<td>真人、实景等真实画面</td>
+<td>视频生成模型</td>
+<td>可重生成，也可用 Aleph 2.0 局部编辑已有视频</td>
+<td>一次性 125 点</td>
+<td>常规年付折合 US$12／月起</td>
+</tr>
+</tbody>
+</table>
+<p>价格和功能以各家官网为准，可能随时调整。</p>
+<h2 id="when-to-choose">四、什么情况下值得选 Claude Motion Video？</h2>
+<p>先把 Claude Motion Video 的基本情况说清楚：</p>
+<ul>
+<li><strong>做法</strong>：Claude Opus 5.5 根据你的描述和参考图写动画代码，浏览器预览并导出。这项服务由 Claude Motion Video 团队独立运营。</li>
+<li><strong>输入</strong>：一句话，或者最多 4 张参考图（截图、游戏画面、产品图、海报；PNG、JPEG、WebP，单张不超过 5 MB）。</li>
+<li><strong>输出</strong>：1080p MP4，16:9、9:16 或 1:1，最长 30 秒；订阅套餐导出无水印。导出需要支持 WebCodecs 和 H.264 的浏览器。</li>
+<li><strong>声音</strong>：内置音乐，也可以上传自己的音频；AI 配音每段扣 20 点，每段最多 600 字符。</li>
+<li><strong>商用</strong>：所有套餐都可以商用，包括广告和客户项目。</li>
+</ul>
+<p><strong>订阅价格</strong>（美元，通过 Stripe 支付）：</p>
+<table>
+<thead>
+<tr>
+<th scope="col">套餐</th>
+<th scope="col">月付</th>
+<th scope="col">年付（折合每月）</th>
+<th scope="col">年付总价</th>
+<th scope="col">每月点数</th>
+<th scope="col">约等于 15 秒视频</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Starter</td>
+<td>US$19.9</td>
+<td>US$13.9</td>
+<td>US$166.8</td>
+<td>1,500</td>
+<td>约 15 条</td>
+</tr>
+<tr>
+<td>Pro</td>
+<td>US$39.9</td>
+<td>US$23.9</td>
+<td>US$286.8</td>
+<td>3,600</td>
+<td>约 36 条</td>
+</tr>
+<tr>
+<td>Max</td>
+<td>US$79.9</td>
+<td>US$39.9</td>
+<td>US$478.8</td>
+<td>7,500</td>
+<td>约 75 条</td>
+</tr>
+</tbody>
+</table>
+<p><strong>点数怎么扣</strong>：</p>
+<table>
+<thead>
+<tr>
+<th scope="col">操作</th>
+<th scope="col">点数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>生成 10 秒／15 秒／30 秒视频</td>
+<td>80／100／160</td>
+</tr>
+<tr>
+<td>用自己的图片生成</td>
+<td>第一张加 60，之后每张加 20（最多 4 张）</td>
+</tr>
+<tr>
+<td>对话修改一次</td>
+<td>20；有参考图为 40，每新增一张参考图再加 20</td>
+</tr>
+<tr>
+<td>AI 配音一段</td>
+<td>20</td>
+</tr>
+</tbody>
+</table>
+<p>表里的“约 15 条”是按不加图、不修改的 15 秒视频算的。实际加了图、改了几次，能做的条数会少一些，比如例子 1 那条带 3 张图的视频要 200 点。</p>
+<p>另外几条规则：点数每月发放（年付也按月发），没用完的可以结转，最多累积到每月额度的 2 倍；生成未保存且系统标记为失败时，点数或单次生成次数会自动退回。该笔付款的点数尚未使用时，可在扣款后 7 天内联系申请退款审核。详情见<a href="/refunds">退款政策</a>。</p>
+<p>不想订阅的话，也可以 <strong>US$5 单次购买 1 条新视频</strong>（10、15 或 30 秒），包含最多 4 张参考图、1080p MP4 导出、内置音乐和上传音频；之后的修改和 AI 配音需要订阅点数。注册本身不送免费生成，也不用绑卡。</p>
+<h3 id="use-cases">这些情况，值得选 Claude Motion Video</h3>
+<h4>1. 画面里的文字、数字和界面必须清楚准确。</h4>
+<p>App 上线视频、产品演示、价格促销、数据播报，都需要让文字和数字清楚可读。Claude Motion Video 用代码绘制文字和图形。想改一句标题，可以用对话在原有版本的基础上修改。</p>
+<h4>2. 手上只有截图或产品图，团队里没人会做动效。</h4>
+<p>上传最多 4 张图，写一句想要的效果，就能拿到带分镜的成片，不用学时间轴和关键帧。</p>
+<h4>3. 需要反复改、反复比较。</h4>
+<p>每次修改都生成新版本，所有版本都保留，可以对比、可以退回；还能在时间轴上选中某个镜头，把修改重点放在那一段。适合要给老板或客户看几轮的素材。</p>
+<h4>4. 想先花一点钱试一条，再决定要不要订阅。</h4>
+<p>US$5 买一条，满意再订阅。按 Starter 月付算，每月做 4 条以上 15 秒视频，订阅比单次购买划算。</p>
+<h4>5. 要直接拿去投放或交付客户。</h4>
+<p>所有套餐都能商用，订阅导出无水印，9:16、1:1、16:9 三种比例覆盖短视频、信息流和横屏场景。</p>
+<h3 id="other-tools">这些情况，别家更合适</h3>
+<ul>
+<li><strong>需要真人、实景或产品实拍质感</strong>：选 Runway 这类视频生成平台。我们自己的 FAQ 也建议这类画面用视频模型。</li>
+<li><strong>需要数字人口播、多语种配音，或者视频超过 30 秒</strong>：HeyGen 更合适。Claude Motion Video 单条最长 30 秒，AI 配音目前只有 3 种声音。</li>
+<li><strong>设计师要逐帧调关键帧，或者要导出 Lottie、透明背景</strong>：Jitter 更合适。Claude Motion Video 导出的是 MP4。</li>
+<li><strong>生成后要按图层精修，配合品牌套件</strong>：Hera 更合适。Claude Motion Video 不会把图片里的人物或物体自动拆成单独图层。</li>
+<li><strong>必须使用品牌指定字体</strong>：Claude Motion Video 用系统自带字体绘制文字，目前不能上传自定义字体。</li>
+<li><strong>只想免费用</strong>：Claude Motion Video 注册不送免费生成，最低是 US$5 单次购买。</li>
+</ul>
+<p>拿不准的话，先用 US$5 做一条你最常用的那类视频：<a href="/studio">打开 Studio</a>，或者<a href="/pricing">查看价格</a>。</p>
+<h2 id="faq">常见问题</h2>
+<h3>Claude Motion Video 是 Anthropic 官方产品吗？</h3>
+<p>不是。Claude Motion Video 是基于 Claude Opus 5.5 的独立产品，Claude Opus 5.5 是 Anthropic 开发的 AI 模型。</p>
+<h3>它和 Veo、Runway 这类视频模型有什么不同？</h3>
+<p>视频模型直接生成像素，擅长真人和实景；Claude Motion Video 用代码画出文字、图形和动作，擅长清晰的排版和界面动画，修改也更精确。需要真人或实拍画面时，视频模型是更好的选择。</p>
+<h3>能做中文标题和画面内字幕吗？</h3>
+<p>可以在提示词里写出要显示的中文原文和出现时间，动画会用系统字体绘制这些文字。导出前请逐字检查，特别是数字、日期和品牌名。</p>
+<h3>生成失败会扣点吗？</h3>
+<p>任务在结果保存前被系统标记为失败时，点数或单次生成次数会自动退回。已保存的成片如果不满意，可以联系我们人工审核。</p>
+<h3>做好的视频能商用吗？</h3>
+<p>可以。所有套餐生成的视频都可以用于广告和客户项目。你需要确保上传的图片、截图、Logo 等素材你有权使用。</p>
+<h2 id="sources">参考资料</h2>
+<ul>
+<li><a href="/pricing">Claude Motion Video：价格</a></li>
+<li><a href="/examples">Claude Motion Video：案例</a></li>
+<li><a href="https://www.anthropic.com/claude/opus">Anthropic：Claude Opus</a></li>
+<li><a href="https://deepmind.google/models/veo/">Google DeepMind：Veo</a></li>
+<li><a href="https://hera.video/">Hera：官网</a></li>
+<li><a href="https://jitter.video/pricing">Jitter：价格</a></li>
+<li><a href="https://www.heygen.com/tool/ai-motion-graphics">HeyGen：AI 动效</a>、<a href="https://www.heygen.com/pricing">价格</a></li>
+<li><a href="https://runway.com/pricing">Runway：价格</a></li>
+<li><a href="https://runway.com/news/introducing-aleph-2-and-edit-studio">Runway：Aleph 2.0 与 Edit Studio</a></li>
+</ul>
+  </article>
+</div>
+<script type="module">
+  const contents = document.querySelector('[data-toc]');
+  const mobileContents = contents.querySelector('details');
+  mobileContents.addEventListener('click', (event) => {
+    if (event.target.closest('a')) mobileContents.open = false;
+  });
+
+  const links = [...contents.querySelectorAll('[data-toc-link]')];
+  const headings = [...document.querySelectorAll('.prose h2[id]')];
+  function updateContents() {
+    const active = headings.findLast(heading => heading.getBoundingClientRect().top <= innerHeight * 0.25) ?? headings[0];
+    for (const link of links) {
+      if (link.dataset.tocLink === active.id) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+  }
+  addEventListener('scroll', updateContents, { passive: true });
+  addEventListener('resize', updateContents);
+  updateContents();
+</script>
+</main><footer class="foot"><div class="wrap foot-top"><div class="foot-brand"><a class="logo" href="/" aria-label="Claude Motion Video home"><img class="logo-mark" src="/favicon.svg" alt="" aria-hidden="true"><span class="logo-word">Claude Motion Video</span></a><p>The AI motion video editor you talk to.</p></div><nav class="foot-col" aria-label="Make"><p class="foot-title">Make</p><a href="/studio" data-scene="launch">App launch video</a><a href="/studio" data-scene="ui-demo">Product walkthrough</a><a href="/studio" data-scene="game">Mobile game ad</a><a href="/studio" data-scene="ecommerce">Flash-sale ad</a><a href="/studio" data-scene="social">Social ad 9:16</a><a href="/studio" data-scene="poster">Poster come alive</a><a href="/studio" data-scene="logo">Logo reveal</a><a href="/studio" data-scene="data">Data story</a></nav><nav class="foot-col" aria-label="Resources"><p class="foot-title">Resources</p><a href="/studio">Studio</a><a href="/examples">Examples</a><a href="/effects">Effects</a><a href="/opus-5-5-video-generator">Opus 5.5 video generator</a><a href="/pricing">Pricing</a><a href="/blogs">Blogs</a><a href="/featured">Featured on</a><a href="/contact">Contact</a></nav><nav class="foot-col" aria-label="Legal"><p class="foot-title">Legal</p><a href="/terms">Terms of Service</a><a href="/privacy">Privacy Policy</a><a href="/refunds">Refund Policy</a></nav></div><div class="wrap foot-bottom"><p>© 2026 Claude Motion Video · <a href="mailto:cuilinhao2015@gmail.com">cuilinhao2015@gmail.com</a></p></div></footer><dialog class="modal" id="example-dlg" aria-label="Example video"><button class="modal-close" type="button" aria-label="Close">×</button><div class="modal-body"></div></dialog><script>(()=>{var l=(n,t)=>{let i=async()=>{await(await n())()},e=typeof t.value=="object"?t.value:void 0,s={timeout:e==null?void 0:e.timeout};"requestIdleCallback"in window?window.requestIdleCallback(i,s):setTimeout(i,s.timeout||200)};(self.Astro||(self.Astro={})).idle=l;window.dispatchEvent(new Event("astro:idle"));})();</script><div id="cmv-support"></div><script src="/reference-assets/app.js" defer></script></body></html>
