@@ -10,11 +10,10 @@ import {transformHome} from '../scripts/seo/home.mjs';
 const source=readFileSync('reference/pages/index.html','utf8');
 const pages=[...toolPages.map(p=>({path:p.path,html:renderToolPage(source,p)})),...effectRoutes.map(p=>({path:`/effects/${p.slug}`,html:renderEffectPage(source,{...p,...effectContent.find(c=>c.slug===p.slug)})}))];
 describe('crawler discovery',()=>{
- it('keeps all twenty-three sitemap routes with dates and frequencies',()=>{
+ it('lists every public route with its modification date and frequency',()=>{
   const xml=readFileSync('public/sitemap.xml','utf8'),urls=[...xml.matchAll(/<url>(.*?)<\/url>/g)].map(m=>m[1]);
-  expect(urls).toHaveLength(23);
-  const listedPaths=[...PUBLIC_PAGE_PATHS].filter(path=>path!=='/blogs/ai-motion-video-guide');
-  expect(urls.map(x=>new URL(x.match(/<loc>(.*?)<\/loc>/)[1]).pathname).sort()).toEqual(listedPaths.sort());
+  expect(urls.map(x=>new URL(x.match(/<loc>(.*?)<\/loc>/)[1]).pathname).sort()).toEqual([...PUBLIC_PAGE_PATHS].sort());
+  expect(xml).toContain('<loc>https://cmotionvideo.com/blogs/ai-motion-video-guide</loc><lastmod>2026-11-30</lastmod>');
   for(const url of urls){expect(url).toMatch(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);const p=new URL(url.match(/<loc>(.*?)<\/loc>/)[1]).pathname;expect(url).toContain(`<changefreq>${['/','/pricing','/examples','/effects'].includes(p)?'weekly':'monthly'}</changefreq>`);}
  });
  it.each(pages)('adds truthful breadcrumbs and raster sharing to $path',({path,html})=>{

@@ -17,8 +17,8 @@ const reports=await Promise.all([...PUBLIC_PAGE_PATHS].map(async path=>{
 }));
 const sitemap=await get('/sitemap.xml');
 const locations=[...sitemap.body.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>new URL(m[1]).pathname);
-require(JSON.stringify(locations.sort())===JSON.stringify([...PUBLIC_PAGE_PATHS].sort()),'Sitemap must contain exactly the twenty-three public routes');
-require([...sitemap.body.matchAll(/<lastmod>/g)].length===23,'Sitemap must date every route');
+require(JSON.stringify(locations.sort())===JSON.stringify([...PUBLIC_PAGE_PATHS].sort()),'Sitemap must contain exactly the public routes');
+require([...sitemap.body.matchAll(/<lastmod>/g)].length===PUBLIC_PAGE_PATHS.size,'Sitemap must date every route');
 const texts=[];
 for(const path of ['/llms.txt','/llms-full.txt']){const {response,body}=await get(path);require(response.status===200 && /^text\/plain/.test(response.headers.get('content-type') || ''),`${path}: must return 200 text/plain`);texts.push({path,status:response.status,contentType:response.headers.get('content-type'),bytes:Buffer.byteLength(body)});}
 const robots=await get('/robots.txt');
