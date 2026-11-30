@@ -15,6 +15,7 @@ describe('HTML crawl metadata', () => {
 
   it.each([
     '/blogs/opus-5-5-video-prompt-guide', '/blogs/opus-5-5-video-examples', '/blogs/ai-motion-video-guide',
+    '/blogs/ai-motion-video-guide/en',
     '/opus-5-5-video-generator', '/featured', '/terms', '/privacy', '/refunds',
   ])('allows the public page %s to be indexed', async (path) => {
     const response = await applyPageSeo(htmlResponse(), new URL(`https://cmotionvideo.com${path}`));

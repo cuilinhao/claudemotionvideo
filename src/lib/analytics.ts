@@ -34,6 +34,7 @@ const pageTitles = new Map([
   ['/blogs/opus-5-5-video-prompt-guide', 'Opus 5.5 Video Prompt Guide'],
   ['/blogs/opus-5-5-video-examples', 'Opus 5.5 Video Examples'],
   ['/blogs/ai-motion-video-guide', 'AI 动效视频是什么？怎么做？为什么选 Claude Motion Video？'],
+  ['/blogs/ai-motion-video-guide/en', 'AI Motion Graphics Videos: How to Make Them and When to Use Claude Motion Video'],
   ['/contact', 'Contact'],
   ['/blogs/writing-a-motion-brief', 'Writing a motion brief that keeps your product intact'],
   ['/blogs/from-screen-to-story', 'From one screen to a short product story'],

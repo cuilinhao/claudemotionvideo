@@ -159,13 +159,13 @@ npm run deploy
 
 ## 文字动画 SEO / GEO 改造
 
-构建入口 `scripts/build-reference.mjs` 输出 14 个静态页面，包括新增的中文博客指南，并通过 `scripts/seo/` 输出两个工具页与八个效果页。现有首页模板先保留，再在构建时应用文案、metadata 和结构化数据改动；正式输出在 `dist/`，使用本地 Worker 预览，不能只看原始模板判断上线内容。工具页和效果页无需 JavaScript 即可读到正文。
+构建入口 `scripts/build-reference.mjs` 输出 15 个静态页面，包括中文版和英文版 AI 动效视频指南，并通过 `scripts/seo/` 输出两个工具页与八个效果页。现有首页模板先保留，再在构建时应用文案、metadata 和结构化数据改动；正式输出在 `dist/`，使用本地 Worker 预览，不能只看原始模板判断上线内容。工具页和效果页无需 JavaScript 即可读到正文。
 
 - `scripts/seo/home.mjs` 从 `src/lib/content.ts` 读取真实 Starter / Max 月价，并从可见 FAQ 和步骤构建 JSON-LD。新工具页的结构化数据与可见正文使用同一份内容。
 - `scripts/seo/effect-content.mjs` 保存原样提示词、社区案例、作者链接和核实过的原帖日期。相关案例与精确效果预览有明确区分。外部视频 CDN 可用性需要定期人工复核。
 - `public/llms.txt` 是简版入口；`public/llms-full.txt` 在构建时从首页英文正文、八个效果说明与八条 FAQ 重新生成。第三方用户案例卡片的原始投稿不混入产品正文语料。
 - `public/og/` 的 11 张 PNG 随普通构建复制到 `dist/`。更新标题后可运行 `node scripts/generate-og.mjs`；需本地 Chrome/Chromium，可用 `CHROME_PATH` 指定。脚本使用现有字体，不新增依赖，也不属于部署构建步骤。
-- `public/sitemap.xml` 列出 24 个 URL；内容更新时维护对应 `lastmod`。首页、pricing、examples、effects 为 weekly，其余为 monthly。`robots.txt` 保持原样。
+- `public/sitemap.xml` 列出 25 个 URL；内容更新时维护对应 `lastmod`。首页、pricing、examples、effects 为 weekly，其余为 monthly。`robots.txt` 保持原样。
 
 复验：
 
@@ -183,7 +183,7 @@ node scripts/audit-seo.mjs http://127.0.0.1:8790
 后续维护约束：
 
 - 不再擅自更改品牌或现有页面 slug。`Claude Motion Video` 与 Anthropic 的品牌重名风险属于产品决策，本次不处理；保留独立产品声明。
-- 站点界面使用英文，中文指南通过 `lang="zh-CN"` 标记正文语言。仅在页面有对应译文时添加 hreflang。
+- 站点界面使用英文。AI 动效视频指南提供简体中文和英文正文，两页使用各自的 canonical 和对应的 hreflang。
 - 不添加 noindex 之外的 robots meta，不更改现有允许抓取的 robots.txt。
 - 不把正文放入 aria-hidden 或隐藏 div 来伪装 AI 可读内容，不编造评分、评论数或用户数。
 - 合并并部署后，由负责人在 GSC 提交 sitemap、请求收录，再观察 2–4 周；本次代码交付不代替收录或排名验证。

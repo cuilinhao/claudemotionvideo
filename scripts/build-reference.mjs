@@ -30,6 +30,7 @@ const staticRoutes = [
   'blogs/opus-5-5-video-prompt-guide/index.html',
   'blogs/opus-5-5-video-examples/index.html',
   'blogs/ai-motion-video-guide/index.html',
+  'blogs/ai-motion-video-guide/en/index.html',
 ];
 const appRoutes = [
   'studio/index.html',

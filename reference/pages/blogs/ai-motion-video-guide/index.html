@@ -6,8 +6,12 @@
   <title>AI 动效视频是什么？怎么做？为什么选 Claude Motion Video？</title>
   <meta name="description" content="用三个例子学会制作 AI 动效视频：App 上线、限时促销和季度数据动画。对比 Claude Motion Video、Hera、Jitter、HeyGen 和 Runway 的做法、适用场景与价格。">
   <link rel="canonical" href="https://cmotionvideo.com/blogs/ai-motion-video-guide">
+  <link rel="alternate" hreflang="zh-CN" href="https://cmotionvideo.com/blogs/ai-motion-video-guide">
+  <link rel="alternate" hreflang="en" href="https://cmotionvideo.com/blogs/ai-motion-video-guide/en">
+  <link rel="alternate" hreflang="x-default" href="https://cmotionvideo.com/blogs/ai-motion-video-guide/en">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
   <meta property="og:url" content="https://cmotionvideo.com/blogs/ai-motion-video-guide">
   <meta property="og:title" content="AI 动效视频是什么？怎么做？为什么选 Claude Motion Video？">
   <meta property="og:description" content="用三个例子学会制作 AI 动效视频：App 上线、限时促销和季度数据动画。对比 Claude Motion Video、Hera、Jitter、HeyGen 和 Runway 的做法、适用场景与价格。">
@@ -23,6 +27,7 @@
   <style>
   .guide-comparison { display: block; overflow-x: auto; }
   .guide-comparison th { min-width: 7em; }
+  .post-head .post-meta a { text-decoration: underline; }
   </style>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"AI 动效视频是什么？怎么做？为什么选 Claude Motion Video？","description":"用三个例子学会制作 AI 动效视频：App 上线、限时促销和季度数据动画。对比 Claude Motion Video、Hera、Jitter、HeyGen 和 Runway 的做法、适用场景与价格。","url":"https://cmotionvideo.com/blogs/ai-motion-video-guide","mainEntityOfPage":"https://cmotionvideo.com/blogs/ai-motion-video-guide","datePublished":"2026-11-30","dateModified":"2026-11-30","inLanguage":"zh-CN","author":{"@type":"Organization","name":"Claude Motion Video 团队"},"publisher":{"@type":"Organization","name":"Claude Motion Video","url":"https://cmotionvideo.com/"},"image":"https://cmotionvideo.com/demos/orbit-poster.jpg"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://cmotionvideo.com/"},{"@type":"ListItem","position":2,"name":"博客","item":"https://cmotionvideo.com/blogs"},{"@type":"ListItem","position":3,"name":"AI 动效视频是什么？怎么做？为什么选 Claude Motion Video？","item":"https://cmotionvideo.com/blogs/ai-motion-video-guide"}]}</script>
@@ -32,7 +37,7 @@
   <nav class="crumbs" aria-label="面包屑导航"><a href="/">首页</a><span aria-hidden="true">/</span><a href="/blogs">博客</a><span aria-hidden="true">/</span><span aria-current="page">AI 动效视频是什么？怎么做？为什么选 Claude Motion Video？</span></nav>
   <h1>AI 动效视频是什么？怎么做？为什么选 Claude Motion Video？</h1>
   <p class="lede">用三个例子学会制作 AI 动效视频：App 上线、限时促销和季度数据动画。对比 Claude Motion Video、Hera、Jitter、HeyGen 和 Runway 的做法、适用场景与价格。</p>
-  <p class="post-meta"><time datetime="2026-11-30">2026 年 11 月 30 日</time> · Claude Motion Video 团队</p>
+  <p class="post-meta"><time datetime="2026-11-30">2026 年 11 月 30 日</time> · Claude Motion Video 团队 · <a href="/blogs/ai-motion-video-guide/en" lang="en" hreflang="en">Read in English</a></p>
   <img class="post-cover" src="/demos/orbit-poster.jpg" alt="Orbit 应用宣传动效的一帧，展示应用界面卡片和柱状图" width="1920" height="1080" fetchpriority="high">
 </header>
 <div class="post-layout">
@@ -356,24 +361,5 @@
 </ul>
   </article>
 </div>
-<script type="module">
-  const contents = document.querySelector('[data-toc]');
-  const mobileContents = contents.querySelector('details');
-  mobileContents.addEventListener('click', (event) => {
-    if (event.target.closest('a')) mobileContents.open = false;
-  });
-
-  const links = [...contents.querySelectorAll('[data-toc-link]')];
-  const headings = [...document.querySelectorAll('.prose h2[id]')];
-  function updateContents() {
-    const active = headings.findLast(heading => heading.getBoundingClientRect().top <= innerHeight * 0.25) ?? headings[0];
-    for (const link of links) {
-      if (link.dataset.tocLink === active.id) link.setAttribute('aria-current', 'location');
-      else link.removeAttribute('aria-current');
-    }
-  }
-  addEventListener('scroll', updateContents, { passive: true });
-  addEventListener('resize', updateContents);
-  updateContents();
-</script>
+<script type="module" src="/reference-assets/blog-guide-toc.js"></script>
 </main><footer class="foot"><div class="wrap foot-top"><div class="foot-brand"><a class="logo" href="/" aria-label="Claude Motion Video home"><img class="logo-mark" src="/favicon.svg" alt="" aria-hidden="true"><span class="logo-word">Claude Motion Video</span></a><p>The AI motion video editor you talk to.</p></div><nav class="foot-col" aria-label="Make"><p class="foot-title">Make</p><a href="/studio" data-scene="launch">App launch video</a><a href="/studio" data-scene="ui-demo">Product walkthrough</a><a href="/studio" data-scene="game">Mobile game ad</a><a href="/studio" data-scene="ecommerce">Flash-sale ad</a><a href="/studio" data-scene="social">Social ad 9:16</a><a href="/studio" data-scene="poster">Poster come alive</a><a href="/studio" data-scene="logo">Logo reveal</a><a href="/studio" data-scene="data">Data story</a></nav><nav class="foot-col" aria-label="Resources"><p class="foot-title">Resources</p><a href="/studio">Studio</a><a href="/examples">Examples</a><a href="/effects">Effects</a><a href="/opus-5-5-video-generator">Opus 5.5 video generator</a><a href="/pricing">Pricing</a><a href="/blogs">Blogs</a><a href="/featured">Featured on</a><a href="/contact">Contact</a></nav><nav class="foot-col" aria-label="Legal"><p class="foot-title">Legal</p><a href="/terms">Terms of Service</a><a href="/privacy">Privacy Policy</a><a href="/refunds">Refund Policy</a></nav></div><div class="wrap foot-bottom"><p>© 2026 Claude Motion Video · <a href="mailto:cuilinhao2015@gmail.com">cuilinhao2015@gmail.com</a></p></div></footer><dialog class="modal" id="example-dlg" aria-label="Example video"><button class="modal-close" type="button" aria-label="Close">×</button><div class="modal-body"></div></dialog><script>(()=>{var l=(n,t)=>{let i=async()=>{await(await n())()},e=typeof t.value=="object"?t.value:void 0,s={timeout:e==null?void 0:e.timeout};"requestIdleCallback"in window?window.requestIdleCallback(i,s):setTimeout(i,s.timeout||200)};(self.Astro||(self.Astro={})).idle=l;window.dispatchEvent(new Event("astro:idle"));})();</script><div id="cmv-support"></div><script src="/reference-assets/app.js" defer></script></body></html>

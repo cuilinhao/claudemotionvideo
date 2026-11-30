@@ -7,7 +7,7 @@ export const PUBLIC_PAGE_PATHS = new Set([
   '/', '/pricing', '/examples', '/effects', '/blogs', '/contact', '/terms', '/privacy', '/refunds',
   '/featured', '/opus-5-5-video-generator',
   '/blogs/opus-5-5-video-prompt-guide', '/blogs/opus-5-5-video-examples',
-  '/blogs/ai-motion-video-guide',
+  '/blogs/ai-motion-video-guide', '/blogs/ai-motion-video-guide/en',
 ]);
 const APP_PAGE_PATHS = new Set(['/studio', '/my-videos', '/account', '/sign-in', '/reset-password']);
 

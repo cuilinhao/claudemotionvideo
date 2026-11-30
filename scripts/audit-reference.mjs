@@ -10,7 +10,7 @@ const expectedStaticRoutes = [
   '/', '/pricing', '/blogs', '/terms', '/privacy', '/opus-5-5-video-generator',
   '/examples', '/effects', '/featured', '/contact', '/refunds',
   '/blogs/opus-5-5-video-prompt-guide', '/blogs/opus-5-5-video-examples',
-  '/blogs/ai-motion-video-guide',
+  '/blogs/ai-motion-video-guide', '/blogs/ai-motion-video-guide/en',
 ];
 const expectedReactRoutes = ['/studio', '/my-videos', '/reset-password', '/sign-in', '/account'];
 const problems = [];

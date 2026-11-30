@@ -5,8 +5,7 @@ describe('static page routing', () => {
   it('serves every public page through its generated HTML file', () => {
     for (const path of PUBLIC_PAGE_PATHS) expect(siteAssetPath(path)).toBe(`${path === '/' ? '' : path}/index.html`);
   });
-  it('serves the Chinese motion video guide as a public blog page', () => {
-    const path = '/blogs/ai-motion-video-guide';
+  it.each(['/blogs/ai-motion-video-guide', '/blogs/ai-motion-video-guide/en'])('serves %s as a public blog page', path => {
     expect(PUBLIC_PAGE_PATHS.has(path)).toBe(true);
     expect(siteAssetPath(`${path}/`)).toBe(`${path}/index.html`);
   });
