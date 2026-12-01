@@ -23,7 +23,7 @@ describe('crawler discovery',()=>{
   expect(html).toContain('aria-current="page"');
   expect(html).toContain(`content="https://cmotionvideo.com/og/${path.split('/').at(-1)}.png"`);
   expect(html).toContain('name="twitter:card" content="summary_large_image"');
-  expect(html).toContain('rel="apple-touch-icon" href="/favicon.svg"');
+  expect(html).toContain('rel="apple-touch-icon" href="/brand-icon.png"');
   if(path.startsWith('/effects/')) for(const route of effectRoutes.filter(r=>!path.endsWith(r.slug))) expect(html).toContain(`href="/effects/${route.slug}"`);
  });
  it('provides all eleven actual 1200 by 630 PNGs',()=>{

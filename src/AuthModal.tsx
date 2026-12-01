@@ -90,7 +90,7 @@ export function AuthModal({ mode, onMode, onClose, onDone, callbackURL }: {
         <button type="button" className="signin-x" aria-label="Close" onClick={onClose}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
-        <span className="signin-mark" aria-hidden="true"><img src="/favicon.svg" width="48" height="48" alt="" /></span>
+        <span className="signin-mark" aria-hidden="true"><img src="/brand-icon.png" width="48" height="48" alt="" /></span>
         <p className="signin-title">{mode === "reset" ? "Choose a new password" : mode === "forgot" ? "Reset your password" : "Welcome to Claude Motion Video"}</p>
         <p className="muted">{mode === "forgot" ? "Enter your email and we'll send you a password reset link." : mode === "reset" ? "Choose a new password for your account." : "Make videos with Claude Opus 5.5. Sign in to keep your credits and pick up where you left off."}</p>
         {googleEnabled && (mode === 'login' || mode === 'register') && <>

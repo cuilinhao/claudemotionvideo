@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import { api, type User } from './lib/api';
 
 export function Brand() {
-  return <a className="logo" href="/" aria-label="Claude Motion Video home"><img className="logo-mark" src="/favicon.svg" alt="" aria-hidden="true" /><span className="logo-word">Claude Motion Video</span></a>;
+  return <a className="logo" href="/" aria-label="Claude Motion Video home"><img className="logo-mark" src="/brand-icon.png" alt="" aria-hidden="true" /><span className="logo-word">Claude Motion Video</span></a>;
 }
 
 export function AccountMenu({user, onAuth, onLogout}: {user: User | null; onAuth: () => void; onLogout: () => void}) {

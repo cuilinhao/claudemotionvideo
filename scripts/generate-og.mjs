@@ -120,7 +120,7 @@ async function main() {
     fontFace('Instrument Sans', 'instrument-sans', 600),
     fontFace('DM Mono', 'dm-mono', 400),
   ])).join('\n');
-  const mark = `data:image/svg+xml;base64,${(await readFile(path.join(root, 'public', 'favicon.svg'))).toString('base64')}`;
+  const mark = `data:image/png;base64,${(await readFile(path.join(root, 'public', 'brand-icon.png'))).toString('base64')}`;
   const temporary = await mkdtemp(path.join(tmpdir(), 'cmv-og-'));
   await mkdir(output, { recursive: true });
   try {
