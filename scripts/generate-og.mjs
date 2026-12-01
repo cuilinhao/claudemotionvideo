@@ -70,7 +70,7 @@ function cardHtml(card, fonts, mark) {
 body{font-family:"Instrument Sans",sans-serif;font-synthesis:none;-webkit-font-smoothing:antialiased}
 .card{width:${width}px;height:${height}px;padding:48px 64px 40px;display:flex;flex-direction:column;position:relative}
 .brand{display:flex;align-items:center;gap:15px;font-size:28px;font-weight:600;letter-spacing:-.7px;height:50px}
-.brand img{width:46px;height:46px}.top-rule{height:1px;background:${palette.line};margin-top:28px}
+.brand img{width:46px;height:46px;border-radius:4px}.top-rule{height:1px;background:${palette.line};margin-top:28px}
 .content{padding-top:51px;flex:1}.label{font:400 15px/1.2 "DM Mono",monospace;letter-spacing:2.1px;color:${palette.muted};margin-bottom:26px}
 h1{font:400 78px/1.08 "Source Serif 4",serif;letter-spacing:-2.7px;margin:0;max-width:1050px}
 h1 span{display:block;white-space:nowrap}h1 .accent{color:${palette.coral}}

@@ -4,6 +4,10 @@
 .cmv-auth-options button:hover{color:var(--text)}
 .cmv-notice{position:fixed;z-index:150;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 40px);padding:12px 20px;background:var(--text);color:var(--bg);box-shadow:0 8px 30px #0007;font-size:14px}
 .cmv-brand-icon{width:28px;height:28px;flex:none}
+.logo-mark,
+.signin-mark img {
+  border-radius: 4px;
+}
 .cmv-loading{min-height:100dvh;display:grid;place-content:center;gap:12px;text-align:center}
 .cmv-account-page .log{width:100%;border-collapse:collapse}
 .cmv-account-page .log th,.cmv-account-page .log td{text-align:left;padding:12px;border-bottom:1px solid var(--line);font-size:13px}
