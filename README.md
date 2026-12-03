@@ -106,7 +106,7 @@ npx wrangler secret put STRIPE_CREDIT_PACK_PRICE
 
 ## Stripe 配置
 
-2026-12-03 新增登录后一次性购买积分包：US$9.90 / 400 积分。正式商品 `prod_Vk630Cz7ksMc8P`、Price `price_1Uibre7UYmtkCYxVdnHvV8dt` 已配置；上线须先执行 `0011_credit_packs.sql`。396 项自动测试、类型检查、构建、静态资源审计和独立复审通过。实际发布及线上验收进度见 [积分包发布进度](docs/superpowers/plans/2026-12-03-credit-pack-progress.md)。
+2026-12-03 新增登录后一次性购买积分包：US$9.90 / 400 积分。正式商品 `prod_Vk630Cz7ksMc8P`、Price `price_1Uibre7UYmtkCYxVdnHvV8dt` 已配置；生产已执行 `0011_credit_packs.sql` 并部署版本 `7a7b3097-bb26-40e1-93ab-394d4e601b1a`，实现提交 `37b42d8` 已推送 main。396 项自动测试、类型检查、构建、静态资源审计和独立复审通过。实际发布及线上验收进度见 [积分包发布进度](docs/superpowers/plans/2026-12-03-credit-pack-progress.md)。
 
 2026-10-18 晚间更新：取消新增绑卡试用，并上线 $5 USD 单次视频。正式产品为 `prod_VSqGsLmZ11cWIx`，一次性 Price 为 `price_1URuZz7UYmtkCYxVvj1nv7rN`；Price ID 是公开配置，已写入 `wrangler.jsonc`。yihao Chrome 中的 `claudemotionvideo` 商户已配置该产品及 8 项 Webhook 事件。数据库通过追加 `single_video_balances`、`single_video_ledger`、`generation_payments` 和触发器迁移，无需重建旧表。首次上线版本：`409460c4-19b0-4f05-973c-693c08a66351`。提交前独立发布目录复验：全量 328 项测试、类型检查、生产构建和静态资源审计通过；正式单次 Checkout 已验证为 US$5.00，不含订阅或自动续费，未进行真实扣款。此前的试用验收记录仅说明历史版本。
 
