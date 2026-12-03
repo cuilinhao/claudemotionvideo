@@ -256,7 +256,7 @@ describe('private audio assets, settings and paid speech', () => {
     vi.stubGlobal('fetch', () => { throw new Error('No paid request should be sent'); });
     expect((await voice({ text: 'x'.repeat(601) })).status).toBe(400);
     expect((await voice({ voice: 'unapproved' })).status).toBe(400);
-    await env.DB.prepare("INSERT INTO credit_ledger VALUES ('spent','alice',-40,'test','spent','2026-01-01')").run();
+    await env.DB.prepare("INSERT INTO credit_ledger(id,user_id,amount,reason,external_key,created_at) VALUES ('spent','alice',-40,'test','spent','2026-01-01')").run();
     expect((await voice()).status).toBe(402); expect(await balance()).toBe(0);
   });
   it('refunds abandoned requests once and refuses to publish a late provider result', async () => {

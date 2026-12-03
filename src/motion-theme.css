@@ -173,9 +173,9 @@ html:root .site-body .plan ul { padding-top: 20px; margin-top: 6px; border-top: 
 html:root .site-body .badge { background: var(--coral); color: var(--ink); font-size: 10px; }
 html:root .site-body .interval-tabs { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 4px; gap: 4px; }
 html:root .site-body .interval-tabs button { border-radius: 7px; font: 600 14px var(--display); text-transform: none; letter-spacing: 0; }
-html:root .site-body .interval-tabs button[aria-selected=true] { background: var(--ink); color: var(--bg); }
+html:root .site-body .interval-tabs button:is([aria-selected=true], [aria-pressed=true]) { background: var(--ink); color: var(--bg); }
 html:root .site-body .interval-tabs .save, html:root .site-body .plan .off { background: #d9775730; color: #873f29; }
-html:root .site-body .interval-tabs button[aria-selected=true] .save { background: var(--coral); color: var(--ink); }
+html:root .site-body .interval-tabs button:is([aria-selected=true], [aria-pressed=true]) .save { background: var(--coral); color: var(--ink); }
 html:root .site-body .pay-methods li { border-radius: 10px; background: var(--bg); color: var(--ink); border-color: var(--line); }
 .trial-note { color: var(--coral-2); }
 .pay-notice, .ok-note, .form-note.ok { color: #356648; }
@@ -277,9 +277,9 @@ html:root .site-body .foot-col .foot-title { font: 400 10px var(--mono); color: 
   .foot-top { gap: 28px 20px; }
 }
 
-/* Show only the selected one-time or subscription offer. */
+/* 静态定价页只显示用户选中的付款方式。 */
 html:root .site-body .pricing [data-panel][hidden] { display: none; }
-html:root .site-body .pricing .single-video-card {
+html:root .site-body .pricing [data-panel] :is(.single-video-card, .credit-pack-card) {
   display: grid;
   grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
   gap: 16px 40px;
@@ -288,15 +288,20 @@ html:root .site-body .pricing .single-video-card {
   background: linear-gradient(120deg, #fff8f2, var(--card));
   scroll-margin-top: 32px;
 }
-html:root .site-body .single-video-card h3 { margin: 12px 0; font-size: 24px; }
-html:root .site-body .single-video-card .badge { display: inline-block; }
-html:root .site-body .single-video-card .price small { font-size: 16px; letter-spacing: 0; }
+html:root .site-body .pricing [data-panel] :is(.single-video-card, .credit-pack-card) h3 { margin: 12px 0; font-size: 24px; }
+html:root .site-body .pricing [data-panel] :is(.single-video-card, .credit-pack-card) .badge { display: inline-block; }
+html:root .site-body .pricing [data-panel] :is(.single-video-card, .credit-pack-card) .btn { margin-top: 12px; }
+html:root .site-body :is(.single-video-card, .credit-pack-card) .price small { font-size: 16px; letter-spacing: 0; }
 html:root .site-body .single-video-card ul { padding-top: 0; margin-top: 0; border-top: 0; }
-html:root .site-body .single-video-card .btn { margin-top: 12px; }
+.pricing-page .pricing-one-time, .pricing-page .plans-grid { display: grid; gap: 16px; margin-bottom: 36px; }
+.pricing-page .pricing-one-time { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.pricing-page .plans-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+.pricing-page .credit-pack-card { scroll-margin-top: 32px; }
 .single-video-account-note { grid-column: 1 / -1; margin: 0; }
 .cmv-generation-balance { margin: 0 0 12px; font-size: 12px; line-height: 1.55; }
 .cmv-generation-balance a { white-space: nowrap; }
 @media (max-width: 640px) {
-  html:root .site-body .pricing .single-video-card { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  html:root .site-body .single-video-card .btn { width: 100%; }
+  html:root .site-body .pricing [data-panel] :is(.single-video-card, .credit-pack-card) { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  html:root .site-body .pricing [data-panel] :is(.single-video-card, .credit-pack-card) .btn { width: 100%; }
+  html:root .site-body .pricing-page .billing-toggle { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

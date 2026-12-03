@@ -9,7 +9,8 @@ CREATE TABLE IF NOT EXISTS users (
   next_refill_at INTEGER, refill_index INTEGER NOT NULL DEFAULT 0,
   paid_period_start INTEGER, paid_period_end INTEGER, billing_event_created INTEGER NOT NULL DEFAULT 0,
   checkout_session_id TEXT, checkout_expires_at INTEGER, checkout_plan TEXT, checkout_interval TEXT, checkout_lease INTEGER NOT NULL DEFAULT 0,
-  created_at TEXT NOT NULL
+  created_at TEXT NOT NULL,
+  purchased_credits INTEGER NOT NULL DEFAULT 0 CHECK(purchased_credits BETWEEN 0 AND credits)
 );
 CREATE TABLE IF NOT EXISTS sessions (
   token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -24,7 +25,8 @@ CREATE INDEX IF NOT EXISTS password_resets_user ON password_resets(user_id);
 CREATE TABLE IF NOT EXISTS rate_limits (key TEXT PRIMARY KEY, count INTEGER NOT NULL, expires_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS credit_ledger (
   id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id), amount INTEGER NOT NULL,
-  reason TEXT NOT NULL, external_key TEXT NOT NULL UNIQUE, created_at TEXT NOT NULL
+  reason TEXT NOT NULL, external_key TEXT NOT NULL UNIQUE, created_at TEXT NOT NULL,
+  purchased_grant INTEGER NOT NULL DEFAULT 0 CHECK(purchased_grant BETWEEN 0 AND MAX(0,amount))
 );
 CREATE INDEX IF NOT EXISTS ledger_user ON credit_ledger(user_id,created_at);
 -- All money-like changes pass through this append-only ledger. D1 executes a
@@ -34,8 +36,25 @@ WHEN NEW.amount < 0
   AND NOT EXISTS (SELECT 1 FROM credit_ledger WHERE external_key=NEW.external_key)
   AND (SELECT credits FROM users WHERE id=NEW.user_id) + NEW.amount < 0
 BEGIN SELECT RAISE(ABORT, 'INSUFFICIENT_CREDITS'); END;
+-- 只记录实际用到的购买积分。没有这条记录的扣款（包括迁移前的记录）全部来自原有余额。
+CREATE TABLE IF NOT EXISTS purchased_credit_debits (
+  debit_id TEXT PRIMARY KEY REFERENCES credit_ledger(id), amount INTEGER NOT NULL CHECK(amount>0)
+);
+CREATE TRIGGER IF NOT EXISTS purchased_debit_no_update BEFORE UPDATE ON purchased_credit_debits
+BEGIN SELECT RAISE(ABORT, 'IMMUTABLE_LEDGER'); END;
+CREATE TRIGGER IF NOT EXISTS purchased_debit_no_delete BEFORE DELETE ON purchased_credit_debits
+BEGIN SELECT RAISE(ABORT, 'IMMUTABLE_LEDGER'); END;
 CREATE TRIGGER IF NOT EXISTS credit_balance_apply AFTER INSERT ON credit_ledger
-BEGIN UPDATE users SET credits=credits+NEW.amount WHERE id=NEW.user_id; END;
+BEGIN
+  -- 原有余额先花。按扣款前的余额计算购买部分，与主流水和余额更新同时提交。
+  INSERT INTO purchased_credit_debits(debit_id,amount)
+    SELECT NEW.id,-NEW.amount-(credits-purchased_credits) FROM users
+    WHERE id=NEW.user_id AND NEW.amount<0 AND -NEW.amount>credits-purchased_credits;
+  UPDATE users SET credits=credits+NEW.amount,
+    purchased_credits=purchased_credits+NEW.purchased_grant
+      -COALESCE((SELECT amount FROM purchased_credit_debits WHERE debit_id=NEW.id),0)
+    WHERE id=NEW.user_id;
+END;
 CREATE TRIGGER IF NOT EXISTS ledger_no_update BEFORE UPDATE ON credit_ledger
 BEGIN SELECT RAISE(ABORT, 'IMMUTABLE_LEDGER'); END;
 CREATE TRIGGER IF NOT EXISTS ledger_no_delete BEFORE DELETE ON credit_ledger

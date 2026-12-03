@@ -9,6 +9,7 @@ export interface Env {
   STRIPE_WEBHOOK_SECRET?: string;
   STRIPE_PRICES?: string;
   STRIPE_SINGLE_VIDEO_PRICE?: string;
+  STRIPE_CREDIT_PACK_PRICE?: string;
   STRIPE_PORTAL_CONFIGURATION?: string;
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
@@ -19,7 +20,7 @@ export interface Env {
 
 export interface UserRow {
   single_video_generations?: number;
-  id: string; email: string; password_hash: string; email_verified_at: number | null; credits: number; plan: string;
+  id: string; email: string; password_hash: string; email_verified_at: number | null; credits: number; purchased_credits: number; plan: string;
   monthly_credits: number; subscription_status: string; stripe_customer_id: string | null;
   subscription_id: string | null; subscription_interval: 'month' | 'year' | null;
   trial_used: number; period_start: number | null; period_end: number | null;

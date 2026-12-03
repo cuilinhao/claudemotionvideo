@@ -1,6 +1,6 @@
 import Stripe from 'stripe';
 import { z } from 'zod';
-import { addMonths, monthlyCreditStatement, PLAN_CREDITS, type Plan } from './credits';
+import { addMonths, monthlyCreditStatement, PLAN_CREDITS, purchasedCreditStatement, type Plan } from './credits';
 import { ApiError } from './errors';
 import type { Env, UserRow } from './types';
 
@@ -10,6 +10,8 @@ export interface SubscriptionSnapshot {
 }
 interface InvoiceSnapshot { id: string; plan: Plan; interval: 'month' | 'year'; amountPaid: number; periodStart: number; periodEnd: number; billingReason: string }
 const pricesSchema = z.object({ starter: z.object({ month: z.string().startsWith('price_'), year: z.string().startsWith('price_') }), pro: z.object({ month: z.string().startsWith('price_'), year: z.string().startsWith('price_') }), max: z.object({ month: z.string().startsWith('price_'), year: z.string().startsWith('price_') }) });
+const CREDIT_PACK_CENTS = 990;
+const CREDIT_PACK_CREDITS = 400;
 export function configuredPrices(env: Env) {
   try { return pricesSchema.parse(JSON.parse(env.STRIPE_PRICES ?? '{}')); } catch { return null; }
 }
@@ -24,6 +26,7 @@ function pricePlan(env: Env, priceId: string | undefined) {
   return null;
 }
 export const singleVideoEnabled = (env: Env) => !!(env.STRIPE_SECRET_KEY && env.STRIPE_WEBHOOK_SECRET && /^price_[A-Za-z0-9_]+$/.test(env.STRIPE_SINGLE_VIDEO_PRICE ?? ''));
+export const creditPackEnabled = (env: Env) => !!(env.STRIPE_SECRET_KEY && env.STRIPE_WEBHOOK_SECRET && /^price_[A-Za-z0-9_]+$/.test(env.STRIPE_CREDIT_PACK_PRICE ?? ''));
 export const billingEnabled = (env: Env) => !!(env.STRIPE_SECRET_KEY && env.STRIPE_WEBHOOK_SECRET && configuredPrices(env));
 function stripeClient(env: Env) {
   if (!(env.STRIPE_SECRET_KEY && env.STRIPE_WEBHOOK_SECRET)) throw new ApiError(503, 'Billing is being configured. Please try again later.', 'BILLING_UNAVAILABLE');
@@ -82,7 +85,7 @@ export async function applyAnnualRefills(db: D1Database, userId: string, now = M
     await db.batch([
       // Guard against a concurrent webhook cancel/renewal between SELECT and batch.
       db.prepare(`INSERT INTO credit_ledger (id,user_id,amount,reason,external_key,created_at)
-        SELECT ?,id,MAX(0,MIN(monthly_credits,monthly_credits*2-credits)),'Monthly subscription credits',?,?
+        SELECT ?,id,MAX(0,MIN(monthly_credits,monthly_credits*2-(credits-purchased_credits))),'Monthly subscription credits',?,?
         FROM users WHERE id=? AND subscription_status='active' AND subscription_interval='year' AND subscription_id=? AND next_refill_at=? AND paid_period_end>?
         ON CONFLICT(external_key) DO NOTHING`)
         .bind(crypto.randomUUID(), `grant:${user.subscription_id}:${period}`, new Date().toISOString(), user.id, user.subscription_id, period, period),
@@ -109,11 +112,17 @@ async function subscriptionSnapshot(env: Env, stripe: Stripe, subscription: Stri
 export async function processStripeEvent(env: Env, event: Stripe.Event) {
   if (await env.DB.prepare('SELECT id FROM stripe_events WHERE id=?').bind(event.id).first()) return;
   const stripe = stripeClient(env);
-  if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') {
+  const asyncFailure = event.type === 'checkout.session.async_payment_failed';
+  if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded' || asyncFailure) {
     // Treat the signed payload only as an identifier; fulfillment uses Stripe's canonical state.
     const session = await stripe.checkout.sessions.retrieve((event.data.object as Stripe.Checkout.Session).id);
+    if (asyncFailure) {
+      await releaseFailedCheckout(env.DB, event, session);
+      return;
+    }
     if (session.mode === 'payment') {
-      await fulfillSingleVideo(env, stripe, event, session);
+      if (session.metadata?.purchaseType === 'credit_pack') await fulfillCreditPack(env, stripe, event, session);
+      else await fulfillSingleVideo(env, stripe, event, session);
       return;
     }
   }
@@ -147,42 +156,103 @@ export async function processStripeEvent(env: Env, event: Stripe.Event) {
   await applySubscriptionEvent(env.DB, event.id, event.type, snapshot, invoiceSnapshot, event.created);
 }
 
-export async function createCheckout(env: Env, user: UserRow, plan: Plan, interval: 'month' | 'year') {
-  if (!billingEnabled(env)) throw new ApiError(503, 'Billing is being configured. Please try again later.', 'BILLING_UNAVAILABLE');
-  const stripe = stripeClient(env); const prices = configuredPrices(env)!; const now = Math.floor(Date.now() / 1000);
-  if (['active', 'trialing', 'past_due', 'unpaid'].includes(user.subscription_status)) throw new ApiError(409, 'Manage your existing subscription in the billing portal.', 'SUBSCRIPTION_EXISTS');
-  // Serialize Checkout creation per user; an existing open session is reused.
+async function withCheckoutLease(env: Env, userId: string, prepare: (user: UserRow, now: number) => Promise<{ url: string }>) {
+  const now = Math.floor(Date.now() / 1000);
   const leaseUntil = now + 300;
-  const lease = await env.DB.prepare('UPDATE users SET checkout_lease=? WHERE id=? AND checkout_lease<? RETURNING id').bind(leaseUntil, user.id, now).first();
+  const lease = await env.DB.prepare('UPDATE users SET checkout_lease=? WHERE id=? AND checkout_lease<? RETURNING id').bind(leaseUntil, userId, now).first();
   if (!lease) throw new ApiError(409, 'A checkout is already being prepared. Please try again shortly.');
   try {
-    user = (await env.DB.prepare('SELECT * FROM users WHERE id=?').bind(user.id).first<UserRow>())!;
-    if (user.checkout_session_id && (user.checkout_expires_at ?? 0) > now) {
-      const existing = await stripe.checkout.sessions.retrieve(user.checkout_session_id);
-      if (existing.status === 'open' && existing.url) {
-        if (user.checkout_plan === plan && user.checkout_interval === interval && existing.metadata?.billingPolicy === 'no_trial_v1') return { url: existing.url };
-        await stripe.checkout.sessions.expire(existing.id);
-      } else if (existing.status === 'complete') throw new ApiError(409, 'Your payment is processing. Refresh your account in a moment.');
-    }
-    let customerId = user.stripe_customer_id;
-    if (!customerId) {
-      const customer = await stripe.customers.create({ email: user.email, metadata: { userId: user.id } }, { idempotencyKey: `cmv-customer:${user.id}` });
-      customerId = customer.id;
-      await env.DB.prepare('UPDATE users SET stripe_customer_id=? WHERE id=? AND stripe_customer_id IS NULL').bind(customerId, user.id).run();
-    }
+    const user = await env.DB.prepare('SELECT * FROM users WHERE id=?').bind(userId).first<UserRow>();
+    if (!user) throw new ApiError(401, 'Please sign in to continue.', 'AUTH_REQUIRED');
+    return await prepare(user, now);
+  } finally {
+    await env.DB.prepare('UPDATE users SET checkout_lease=0 WHERE id=? AND checkout_lease=?').bind(userId, leaseUntil).run();
+  }
+}
+
+async function checkoutCustomer(db: D1Database, stripe: Stripe, user: UserRow) {
+  if (user.stripe_customer_id) return user.stripe_customer_id;
+  const customer = await stripe.customers.create(
+    { email: user.email, metadata: { userId: user.id } },
+    { idempotencyKey: `cmv-customer:${user.id}` },
+  );
+  await db.prepare('UPDATE users SET stripe_customer_id=? WHERE id=? AND stripe_customer_id IS NULL').bind(customer.id, user.id).run();
+  return customer.id;
+}
+
+const checkoutLedgerKey = (sessionId: string) => `checkout:${sessionId}`;
+
+function oneTimeLedger(purchaseType: string | null | undefined) {
+  if (purchaseType === 'credit_pack') return 'credit_ledger';
+  if (purchaseType === 'single_video') return 'single_video_ledger';
+  return null;
+}
+
+async function releaseFailedCheckout(db: D1Database, event: Stripe.Event, session: Stripe.Checkout.Session) {
+  const recordEvent = db.prepare('INSERT INTO stripe_events (id,type,processed_at) VALUES (?,?,?) ON CONFLICT(id) DO NOTHING')
+    .bind(event.id, event.type, new Date().toISOString());
+  const ledger = oneTimeLedger(session.metadata?.purchaseType);
+  const userId = session.client_reference_id;
+  const customerId = objectId(session.customer);
+  if (session.mode !== 'payment' || session.status !== 'complete' || session.payment_status !== 'unpaid'
+    || !ledger || !userId || userId !== session.metadata?.userId || !customerId) {
+    await recordEvent.run();
+    return;
+  }
+  // 保留会话 ID 参与下一笔结账的幂等键，只解除当前失败付款的等待状态。
+  await db.batch([
+    recordEvent,
+    db.prepare(`UPDATE users SET checkout_expires_at=0
+      WHERE id=? AND stripe_customer_id=? AND checkout_session_id=?
+      AND NOT EXISTS (SELECT 1 FROM ${ledger} WHERE external_key=? AND user_id=?)`)
+      .bind(userId, customerId, session.id, checkoutLedgerKey(session.id), userId),
+  ]);
+}
+
+async function reusableCheckout(
+  db: D1Database, stripe: Stripe, user: UserRow, now: number, mode: 'subscription' | 'payment',
+  matches: (session: Stripe.Checkout.Session) => boolean,
+) {
+  if (!user.checkout_session_id || !user.checkout_expires_at) return null;
+  const existing = await stripe.checkout.sessions.retrieve(user.checkout_session_id);
+  if (existing.status === 'open') {
+    if (existing.url && user.checkout_expires_at > now && matches(existing)) return { url: existing.url };
+    await stripe.checkout.sessions.expire(existing.id);
+    return null;
+  }
+  if (existing.status !== 'complete') return null;
+  if (existing.mode === 'payment') {
+    const ledger = oneTimeLedger(existing.metadata?.purchaseType ?? user.checkout_plan);
+    if (ledger && await db.prepare(`SELECT id FROM ${ledger} WHERE external_key=? AND user_id=?`).bind(checkoutLedgerKey(existing.id), user.id).first()) return null;
+    if (existing.payment_status === 'no_payment_required') return null;
+    // 已完成的异步付款可能超过 Checkout 期限，等待成功或失败回调解除。
+  } else if (mode !== 'subscription' || user.checkout_expires_at <= now) return null;
+  throw new ApiError(409, 'Your payment is processing. Refresh your account in a moment.');
+}
+
+export async function createCheckout(env: Env, user: UserRow, plan: Plan, interval: 'month' | 'year') {
+  if (!billingEnabled(env)) throw new ApiError(503, 'Billing is being configured. Please try again later.', 'BILLING_UNAVAILABLE');
+  const stripe = stripeClient(env);
+  const prices = configuredPrices(env)!;
+  return withCheckoutLease(env, user.id, async (current, now) => {
+    if (['active', 'trialing', 'past_due', 'unpaid'].includes(current.subscription_status)) throw new ApiError(409, 'Manage your existing subscription in the billing portal.', 'SUBSCRIPTION_EXISTS');
+    const reuse = await reusableCheckout(env.DB, stripe, current, now, 'subscription',
+      existing => current.checkout_plan === plan && current.checkout_interval === interval && existing.metadata?.billingPolicy === 'no_trial_v1');
+    if (reuse) return reuse;
+    const customerId = await checkoutCustomer(env.DB, stripe, current);
     const active = await stripe.subscriptions.list({ customer: customerId, status: 'all', limit: 100 });
     if (active.has_more || active.data.some(item => ['active', 'trialing', 'past_due', 'unpaid', 'incomplete', 'paused'].includes(item.status))) throw new ApiError(409, 'Manage your existing billing history in the billing portal.', 'SUBSCRIPTION_EXISTS');
     const session = await stripe.checkout.sessions.create({
-      mode: 'subscription', customer: customerId, client_reference_id: user.id,
+      mode: 'subscription', customer: customerId, client_reference_id: current.id,
       line_items: [{ price: prices[plan][interval], quantity: 1 }], payment_method_collection: 'always', allowed_payment_method_types: ['card'],
-      subscription_data: { metadata: { userId: user.id, plan, interval } },
-      metadata: { userId: user.id, billingPolicy: 'no_trial_v1' }, success_url: `${env.APP_URL}/studio?billing=success`, cancel_url: `${env.APP_URL}/pricing?billing=canceled`,
+      subscription_data: { metadata: { userId: current.id, plan, interval } },
+      metadata: { userId: current.id, billingPolicy: 'no_trial_v1' }, success_url: `${env.APP_URL}/studio?billing=success`, cancel_url: `${env.APP_URL}/pricing?billing=canceled`,
       expires_at: now + 1800,
-    }, { idempotencyKey: `cmv-checkout:${user.id}:${plan}:${interval}:${user.checkout_session_id ?? 'first'}:${Math.floor(now / 1800)}` });
+    }, { idempotencyKey: `cmv-checkout:${current.id}:${plan}:${interval}:${current.checkout_session_id ?? 'first'}:${Math.floor(now / 1800)}` });
     if (!session.url) throw new Error('Stripe did not return a checkout URL');
-    await env.DB.prepare('UPDATE users SET checkout_session_id=?,checkout_expires_at=?,checkout_plan=?,checkout_interval=? WHERE id=?').bind(session.id, session.expires_at, plan, interval, user.id).run();
+    await env.DB.prepare('UPDATE users SET checkout_session_id=?,checkout_expires_at=?,checkout_plan=?,checkout_interval=? WHERE id=?').bind(session.id, session.expires_at, plan, interval, current.id).run();
     return { url: session.url };
-  } finally { await env.DB.prepare('UPDATE users SET checkout_lease=0 WHERE id=? AND checkout_lease=?').bind(user.id, leaseUntil).run(); }
+  });
 }
 async function fulfillSingleVideo(env: Env, stripe: Stripe, event: Stripe.Event, session: Stripe.Checkout.Session) {
   const recordEvent = () => env.DB.prepare('INSERT INTO stripe_events (id,type,processed_at) VALUES (?,?,?) ON CONFLICT(id) DO NOTHING').bind(event.id, event.type, new Date().toISOString());
@@ -205,44 +275,91 @@ async function fulfillSingleVideo(env: Env, stripe: Stripe, event: Stripe.Event,
     env.DB.prepare(`INSERT INTO single_video_ledger(id,user_id,amount,reason,external_key,created_at)
       SELECT ?,id,1,'Single video purchase',?,? FROM users WHERE id=? AND stripe_customer_id=?
       ON CONFLICT(external_key) DO NOTHING`)
-      .bind(crypto.randomUUID(), `checkout:${session.id}`, new Date().toISOString(), user.id, customerId),
+      .bind(crypto.randomUUID(), checkoutLedgerKey(session.id), new Date().toISOString(), user.id, customerId),
     env.DB.prepare('UPDATE users SET checkout_expires_at=0 WHERE id=? AND checkout_session_id=?').bind(user.id, session.id),
   ]);
 }
 
+function matchesCreditPackPrice(price: Stripe.Price | null | undefined, env: Env) {
+  return !!price && price.id === env.STRIPE_CREDIT_PACK_PRICE && price.type === 'one_time'
+    && price.currency === 'usd' && price.unit_amount === CREDIT_PACK_CENTS;
+}
+
+async function fulfillCreditPack(env: Env, stripe: Stripe, event: Stripe.Event, session: Stripe.Checkout.Session) {
+  const recordEvent = env.DB.prepare('INSERT INTO stripe_events (id,type,processed_at) VALUES (?,?,?) ON CONFLICT(id) DO NOTHING')
+    .bind(event.id, event.type, new Date().toISOString());
+  const userId = session.client_reference_id;
+  const customerId = objectId(session.customer);
+  if (!creditPackEnabled(env) || session.status !== 'complete' || session.payment_status !== 'paid'
+    || session.currency !== 'usd' || session.amount_total !== CREDIT_PACK_CENTS
+    || !userId || userId !== session.metadata?.userId || !customerId) {
+    await recordEvent.run();
+    return;
+  }
+  const user = await env.DB.prepare('SELECT id FROM users WHERE id=? AND stripe_customer_id=?').bind(userId, customerId).first();
+  if (!user) {
+    await recordEvent.run();
+    return;
+  }
+  const lines = await stripe.checkout.sessions.listLineItems(session.id, { limit: 2 });
+  const item = lines.data[0];
+  if (lines.has_more || lines.data.length !== 1 || item.quantity !== 1 || !matchesCreditPackPrice(item.price, env)) {
+    await recordEvent.run();
+    return;
+  }
+  // 同一个结账会话可能收到多个不同的事件，账本用会话 ID 去重。
+  await env.DB.batch([
+    recordEvent,
+    purchasedCreditStatement(env.DB, userId, CREDIT_PACK_CREDITS, 'Credit pack purchase', checkoutLedgerKey(session.id)),
+    env.DB.prepare('UPDATE users SET checkout_expires_at=0 WHERE id=? AND checkout_session_id=?').bind(userId, session.id),
+  ]);
+}
+
+type OneTimePurchase = 'single_video' | 'credit_pack';
+
+async function createOneTimeCheckout(env: Env, user: UserRow, purchaseType: OneTimePurchase, priceId: string) {
+  const stripe = stripeClient(env);
+  return withCheckoutLease(env, user.id, async (current, now) => {
+    const isCreditPack = purchaseType === 'credit_pack';
+    if (isCreditPack) {
+      const price = await stripe.prices.retrieve(priceId);
+      if (!price.active || !matchesCreditPackPrice(price, env)) throw creditPackUnavailable();
+    }
+    const reuse = await reusableCheckout(env.DB, stripe, current, now, 'payment',
+      existing => current.checkout_plan === purchaseType && (!isCreditPack
+        || (existing.mode === 'payment' && existing.metadata?.purchaseType === purchaseType
+          && existing.metadata.priceId === priceId && existing.client_reference_id === current.id
+          && existing.metadata.userId === current.id && objectId(existing.customer) === current.stripe_customer_id)));
+    if (reuse) return reuse;
+    const customerId = await checkoutCustomer(env.DB, stripe, current);
+    const bucket = Math.floor(now / 1800);
+    // 同一重试时间段的请求参数保持一致，且预留 Stripe 要求的至少 30 分钟有效期。
+    const expiresAt = isCreditPack ? (bucket + 2) * 1800 + 30 : now + 1800;
+    const key = isCreditPack ? `cmv-credit-pack:${current.id}:${priceId}` : `cmv-video:${current.id}`;
+    const session = await stripe.checkout.sessions.create({
+      mode: 'payment', customer: customerId, client_reference_id: current.id,
+      line_items: [{ price: priceId, quantity: 1 }], adaptive_pricing: { enabled: false },
+      ...(isCreditPack ? { currency: 'usd' } : {}),
+      metadata: { userId: current.id, purchaseType, ...(isCreditPack ? { priceId } : {}) },
+      success_url: `${env.APP_URL}/studio?billing=success`, cancel_url: `${env.APP_URL}/pricing?billing=canceled`, expires_at: expiresAt,
+    }, { idempotencyKey: `${key}:${current.checkout_session_id ?? 'first'}:${bucket}` });
+    if (!session.url) throw new Error('Stripe did not return a checkout URL');
+    await env.DB.prepare('UPDATE users SET checkout_session_id=?,checkout_expires_at=?,checkout_plan=?,checkout_interval=NULL WHERE id=?')
+      .bind(session.id, session.expires_at, purchaseType, current.id).run();
+    return { url: session.url };
+  });
+}
+
 export async function createSingleVideoCheckout(env: Env, user: UserRow) {
   if (!singleVideoEnabled(env)) throw new ApiError(503, 'Single video purchases are being configured. Please try again later.', 'BILLING_UNAVAILABLE');
-  const stripe = stripeClient(env); const now = Math.floor(Date.now() / 1000); const leaseUntil = now + 300;
-  const lease = await env.DB.prepare('UPDATE users SET checkout_lease=? WHERE id=? AND checkout_lease<? RETURNING id').bind(leaseUntil, user.id, now).first();
-  if (!lease) throw new ApiError(409, 'A checkout is already being prepared. Please try again shortly.');
-  try {
-    user = (await env.DB.prepare('SELECT * FROM users WHERE id=?').bind(user.id).first<UserRow>())!;
-    if (user.checkout_session_id && (user.checkout_expires_at ?? 0) > now) {
-      const existing = await stripe.checkout.sessions.retrieve(user.checkout_session_id);
-      if (existing.status === 'open' && existing.url) {
-        if (user.checkout_plan === 'single_video') return { url: existing.url };
-        await stripe.checkout.sessions.expire(existing.id);
-      } else if (existing.status === 'complete' && existing.mode === 'payment' && !await env.DB.prepare('SELECT id FROM single_video_ledger WHERE external_key=?').bind(`checkout:${existing.id}`).first()) {
-        throw new ApiError(409, 'Your payment is processing. Refresh your account in a moment.');
-      }
-    }
-    let customerId = user.stripe_customer_id;
-    if (!customerId) {
-      const customer = await stripe.customers.create({ email: user.email, metadata: { userId: user.id } }, { idempotencyKey: `cmv-customer:${user.id}` });
-      customerId = customer.id;
-      await env.DB.prepare('UPDATE users SET stripe_customer_id=? WHERE id=? AND stripe_customer_id IS NULL').bind(customerId, user.id).run();
-    }
-    const session = await stripe.checkout.sessions.create({
-      mode: 'payment', customer: customerId, client_reference_id: user.id,
-      line_items: [{ price: env.STRIPE_SINGLE_VIDEO_PRICE!, quantity: 1 }], adaptive_pricing: { enabled: false },
-      metadata: { userId: user.id, purchaseType: 'single_video' },
-      success_url: `${env.APP_URL}/studio?billing=success`, cancel_url: `${env.APP_URL}/pricing?billing=canceled`, expires_at: now + 1800,
-    }, { idempotencyKey: `cmv-video:${user.id}:${user.checkout_session_id ?? 'first'}:${Math.floor(now / 1800)}` });
-    if (!session.url) throw new Error('Stripe did not return a checkout URL');
-    await env.DB.prepare("UPDATE users SET checkout_session_id=?,checkout_expires_at=?,checkout_plan='single_video',checkout_interval=NULL WHERE id=?")
-      .bind(session.id, session.expires_at, user.id).run();
-    return { url: session.url };
-  } finally { await env.DB.prepare('UPDATE users SET checkout_lease=0 WHERE id=? AND checkout_lease=?').bind(user.id, leaseUntil).run(); }
+  return createOneTimeCheckout(env, user, 'single_video', env.STRIPE_SINGLE_VIDEO_PRICE!);
+}
+
+const creditPackUnavailable = () => new ApiError(503, 'Credit pack purchases are being configured. Please try again later.', 'BILLING_UNAVAILABLE');
+
+export async function createCreditPackCheckout(env: Env, user: UserRow) {
+  if (!creditPackEnabled(env)) throw creditPackUnavailable();
+  return createOneTimeCheckout(env, user, 'credit_pack', env.STRIPE_CREDIT_PACK_PRICE!);
 }
 
 export async function createBillingPortal(env: Env, user: UserRow) {

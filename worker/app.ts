@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { allowedOrigin, createSession, digest, getSessionUser, hashPassword, rateLimit, SESSION_AGE, SESSION_COOKIE, verifyPassword } from './auth';
 import { ApiError } from './errors';
 import { createJob, jobInputSchema, publicJob } from './jobs';
-import { billingEnabled, singleVideoEnabled, createBillingPortal, createCheckout, createSingleVideoCheckout, processStripeEvent, verifyStripeEvent } from './billing';
+import { billingEnabled, creditPackEnabled, singleVideoEnabled, createBillingPortal, createCheckout, createCreditPackCheckout, createSingleVideoCheckout, processStripeEvent, verifyStripeEvent } from './billing';
 import { requestPasswordReset, resetPassword } from './password-reset';
 import { consumeMagicLink, magicLinkInput, requestMagicLink } from './magic-link';
 import { beginGoogleOAuth, completeGoogleOAuth, googleOAuthEnabled, googleSignInInput, GOOGLE_STATE_AGE, GOOGLE_STATE_COOKIE } from './google-auth';
@@ -26,8 +26,8 @@ app.use('/api/*', async (c, next) => {
 });
 app.use('/api/auth/*', bodyLimit({ maxSize: 4096, onError: c => c.json({ error: 'Request too large.' }, 413) }));
 app.use('/api/jobs', bodyLimit({ maxSize: 32_768, onError: c => c.json({ error: 'Request too large.' }, 413) }));
-app.get('/api/config', c => c.json({ billingEnabled: billingEnabled(c.env), singleVideoEnabled: singleVideoEnabled(c.env), providers: { email: !!(c.env.EMAIL && c.env.EMAIL_FROM), google: googleOAuthEnabled(c.env) } }));
-app.get('/api/me', c => c.json({ user: c.get('user') ? publicUser(c.get('user')!) : null, billingEnabled: billingEnabled(c.env), singleVideoEnabled: singleVideoEnabled(c.env), providers: { email: !!(c.env.EMAIL && c.env.EMAIL_FROM), google: googleOAuthEnabled(c.env) } }));
+app.get('/api/config', c => c.json({ billingEnabled: billingEnabled(c.env), singleVideoEnabled: singleVideoEnabled(c.env), creditPackEnabled: creditPackEnabled(c.env), providers: { email: !!(c.env.EMAIL && c.env.EMAIL_FROM), google: googleOAuthEnabled(c.env) } }));
+app.get('/api/me', c => c.json({ user: c.get('user') ? publicUser(c.get('user')!) : null, billingEnabled: billingEnabled(c.env), singleVideoEnabled: singleVideoEnabled(c.env), creditPackEnabled: creditPackEnabled(c.env), providers: { email: !!(c.env.EMAIL && c.env.EMAIL_FROM), google: googleOAuthEnabled(c.env) } }));
 
 app.post('/api/auth/sign-in/magic-link', async c => {
   const ip = c.req.header('CF-Connecting-IP') ?? 'local';
@@ -204,6 +204,10 @@ app.post('/api/billing/checkout', async c => {
 app.post('/api/billing/checkout-single-video', async c => {
   if (!await rateLimit(c.env.DB, `billing:${c.get('user')!.id}`, 10, 60)) throw new ApiError(429, 'Please wait before trying again.');
   return c.json(await createSingleVideoCheckout(c.env, c.get('user')!));
+});
+app.post('/api/billing/checkout-credit-pack', async c => {
+  if (!await rateLimit(c.env.DB, `billing:${c.get('user')!.id}`, 10, 60)) throw new ApiError(429, 'Please wait before trying again.');
+  return c.json(await createCreditPackCheckout(c.env, c.get('user')!));
 });
 app.post('/api/billing/portal', async c => {
   if (!await rateLimit(c.env.DB, `billing:${c.get('user')!.id}`, 10, 60)) throw new ApiError(429, 'Please wait before trying again.');

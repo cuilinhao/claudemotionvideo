@@ -9,8 +9,15 @@ import { initPvuv, trackPageView } from './lib/analytics';
 import './fidelity-shared.css';
 import './motion-theme.css';
 
-type Checkout = {plan: Plan; interval: 'month' | 'year'} | { singleVideo: true };
-const checkoutCallback = (choice: Checkout) => 'singleVideo' in choice ? '/pricing?checkout=single-video' : `/pricing?checkout=${choice.plan}&interval=${choice.interval}`;
+type Checkout = {plan: Plan; interval: 'month' | 'year'} | 'single-video' | 'credit-pack';
+const checkoutCallback = (choice: Checkout) => typeof choice === 'string' ? `/pricing?checkout=${choice}` : `/pricing?checkout=${choice.plan}&interval=${choice.interval}`;
+
+function readCheckoutChoice(plan: string | null | undefined, interval: string | null | undefined): Checkout | null {
+  if (plan === 'credit-pack' || plan === 'single-video') return plan;
+  if ((plan === 'starter' || plan === 'pro' || plan === 'max') && (interval === 'month' || interval === 'year')) return {plan, interval};
+  return null;
+}
+
 function ReferenceApp() {
   const [user,setUser] = useState<User|null>(null);
   const [auth,setAuth] = useState<AuthMode|null>(null);
@@ -24,7 +31,7 @@ function ReferenceApp() {
   const sessionReady = useRef(false);
   const logoutPending = useRef(false);
   const checkoutEpoch = useRef<number|null>(null);
-  const configuration = useRef({billingEnabled:false,singleVideoEnabled:false});
+  const configuration = useRef({billingEnabled:false,singleVideoEnabled:false,creditPackEnabled:false});
   const noticeTimer = useRef<ReturnType<typeof setTimeout>|null>(null);
   const notify = useCallback((message: string) => {setNotice(message);if (noticeTimer.current) clearTimeout(noticeTimer.current);noticeTimer.current=setTimeout(()=>setNotice(''),5000);},[]);
   const refresh = useCallback(() => {
@@ -34,7 +41,7 @@ function ReferenceApp() {
       try {
         const result = await api.me();
         if (!mounted.current || epoch !== authEpoch.current || request !== refreshRequest.current) return null;
-        configuration.current = {billingEnabled: result.billingEnabled, singleVideoEnabled: result.singleVideoEnabled};
+        configuration.current = {billingEnabled: result.billingEnabled, singleVideoEnabled: result.singleVideoEnabled, creditPackEnabled: result.creditPackEnabled};
         currentUser.current = result.user;
         sessionReady.current = true;
         setUser(result.user);
@@ -62,10 +69,16 @@ function ReferenceApp() {
       }
       if (!sessionReady.current) {notify('Could not check your sign-in status. Please try again.');return;}
       if (!currentUser.current) {setPending(choice);setAuth('login');return;}
-      const enabled = 'singleVideo' in choice ? configuration.current.singleVideoEnabled : configuration.current.billingEnabled;
-      if (!enabled) {notify('This checkout is being configured. Please try again later.');return;}
+      const {billingEnabled, singleVideoEnabled, creditPackEnabled} = configuration.current;
+      const enabled = choice === 'credit-pack' ? creditPackEnabled : choice === 'single-video' ? singleVideoEnabled : billingEnabled;
+      if (!enabled) {
+        notify(choice === 'credit-pack' ? 'Credit pack checkout is being configured. Please try again later.' : 'This checkout is being configured. Please try again later.');
+        return;
+      }
       notify('Opening secure checkout…');
-      const result = 'singleVideo' in choice ? await api.checkoutSingleVideo() : await api.checkout(choice.plan,choice.interval);
+      const result = choice === 'credit-pack' ? await api.checkoutCreditPack()
+        : choice === 'single-video' ? await api.checkoutSingleVideo()
+        : await api.checkout(choice.plan, choice.interval);
       if (!mounted.current || logoutPending.current || epoch !== authEpoch.current) return;
       location.assign(result.url);navigating = true;
     } catch (err) {
@@ -80,14 +93,13 @@ function ReferenceApp() {
     const click=(event: MouseEvent)=>{
       const button=(event.target as Element)?.closest<HTMLElement>('[data-checkout]');
       if (!button) return;
-      const plan=button.dataset.checkout,interval=button.dataset.interval;
-      if (plan==='single-video') {event.preventDefault();void checkout({singleVideo:true});return;}
-      if ((plan==='starter'||plan==='pro'||plan==='max')&&(interval==='month'||interval==='year')) {event.preventDefault();void checkout({plan,interval});}
+      const choice = readCheckoutChoice(button.dataset.checkout, button.dataset.interval);
+      if (choice) {event.preventDefault();void checkout(choice);}
     };
     document.addEventListener('click',click);
     const signin=()=>setAuth('login');addEventListener('cmv:signin',signin);
-    const parameters=new URLSearchParams(location.search),plan=parameters.get('checkout'),interval=parameters.get('interval');
-    const choice: Checkout|null = plan==='single-video' ? {singleVideo:true} : (plan==='starter'||plan==='pro'||plan==='max')&&(interval==='month'||interval==='year') ? {plan,interval} : null;
+    const parameters = new URLSearchParams(location.search);
+    const choice = readCheckoutChoice(parameters.get('checkout'), parameters.get('interval'));
     if (choice) {
       history.replaceState(null,'',location.pathname);
       const epoch = authEpoch.current;

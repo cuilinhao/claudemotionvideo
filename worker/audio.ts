@@ -182,9 +182,10 @@ export async function refundSpeech(env: Env, id: string) {
   const now = new Date().toISOString();
   await env.DB.batch([
     env.DB.prepare("UPDATE speech_requests SET status='failed',updated_at=? WHERE id=? AND status='running'").bind(now, id),
-    env.DB.prepare(`INSERT INTO credit_ledger (id,user_id,amount,reason,external_key,created_at)
-      SELECT ?,speech_requests.user_id,-debit.amount,'Failed voiceover refund',?,? FROM speech_requests
+    env.DB.prepare(`INSERT INTO credit_ledger (id,user_id,amount,reason,external_key,created_at,purchased_grant)
+      SELECT ?,speech_requests.user_id,-debit.amount,'Failed voiceover refund',?,?,COALESCE(purchased.amount,0) FROM speech_requests
       JOIN credit_ledger AS debit ON debit.user_id=speech_requests.user_id AND debit.external_key=? AND debit.amount<0
+      LEFT JOIN purchased_credit_debits AS purchased ON purchased.debit_id=debit.id
       WHERE speech_requests.id=? AND speech_requests.status='failed' ON CONFLICT(external_key) DO NOTHING`)
       .bind(crypto.randomUUID(), `refund:${id}`, now, `speech:${id}`, id),
   ]);
@@ -241,7 +242,7 @@ async function generateSpeech(env: Env, userId: string, projectId: string, input
     ]);
   } catch (error) {
     if (String(error).includes('PROJECT_NOT_FOUND')) throw new ApiError(404, 'Project not found.');
-    if (String(error).includes('INSUFFICIENT_CREDITS')) throw new ApiError(402, `Voiceover needs ${VOICE_CREDITS} credits. Choose a plan to continue.`, 'INSUFFICIENT_CREDITS');
+    if (String(error).includes('INSUFFICIENT_CREDITS')) throw new ApiError(402, `Voiceover needs ${VOICE_CREDITS} credits. Buy a credit pack or choose a subscription to continue.`, 'INSUFFICIENT_CREDITS');
     const prior = await env.DB.prepare('SELECT * FROM speech_requests WHERE id=? AND user_id=?').bind(id, userId).first<SpeechRow>();
     if (prior) return priorSpeech(env, prior, hash);
     throw error;

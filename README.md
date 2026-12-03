@@ -51,18 +51,26 @@ npm run build
 | 表 | 用途 |
 |---|---|
 | `users`, `sessions`, `password_resets`, `rate_limits` | 账户、会话、重置令牌和频率限制 |
-| `credit_ledger` | 不可修改的积分流水；触发器更新余额并阻止负余额 |
+| `credit_ledger`, `purchased_credit_debits` | 不可修改的积分流水及购买积分扣款来源；触发器原子更新余额并阻止负余额 |
 | `projects`, `assets`, `versions` | 项目、私有图片元数据、动画 HTML/storyboard/版本及 MP4 key |
 | `audio_assets`, `project_audio`, `speech_requests` | 私有音频、项目混音设置/版本、幂等配音请求与计费状态 |
 | `jobs` | 队列状态、幂等键、计费数额、版本关联 |
 | `stripe_events` | 防止重复处理 Stripe webhook |
 
-本地与远端迁移：
+仅为全新空数据库初始化 schema：
 
 ```sh
 npx wrangler d1 execute claudemotionvideo-db --local --file=worker/schema.sql
 npx wrangler d1 execute claudemotionvideo-db --remote --file=worker/schema.sql
 ```
+
+已有数据库不能重跑 schema 代替迁移。上线积分包前，先备份数据库并在副本演练，再执行以下迁移，最后部署 Worker：
+
+```sh
+npx wrangler d1 execute claudemotionvideo-db --remote --file=migrations/0011_credit_packs.sql
+```
+
+此迁移保留历史余额与流水，新增购买积分余额/来源，并替换余额触发器。只执行一次；执行前用 `PRAGMA table_info(users)` 确认尚无 `purchased_credits`。不要在已初始化最新版 schema 的空库重复执行。
 
 `--remote` 会写入真实 D1；仅在目标数据库和执行窗口确认后使用。D1 binding 名称为 `DB`，R2 binding 为 `BUCKET`，Workflow binding 为 `GENERATION`，详见 `wrangler.jsonc`。
 
@@ -76,6 +84,7 @@ STRIPE_SECRET_KEY=sk_test_...
 STRIPE_WEBHOOK_SECRET=whsec_...
 STRIPE_PORTAL_CONFIGURATION=bpc_...
 STRIPE_SINGLE_VIDEO_PRICE=price_...
+STRIPE_CREDIT_PACK_PRICE=price_...
 STRIPE_PRICES={"starter":{"month":"price_...","year":"price_..."},"pro":{"month":"price_...","year":"price_..."},"max":{"month":"price_...","year":"price_..."}}
 ```
 
@@ -90,11 +99,14 @@ npx wrangler secret put STRIPE_WEBHOOK_SECRET
 npx wrangler secret put STRIPE_PRICES
 npx wrangler secret put STRIPE_PORTAL_CONFIGURATION
 npx wrangler secret put STRIPE_SINGLE_VIDEO_PRICE
+npx wrangler secret put STRIPE_CREDIT_PACK_PRICE
 ```
 
 `STRIPE_PRICES` 是非密钥配置，但应当作为 Worker 环境变量注入且必须是完整 JSON 映射，不能暴露 Stripe secret key。也要为生产 EMAIL binding 配置发件地址/权限，否则忘记密码 API 明确返回 503，不会假称邮件已发送。
 
 ## Stripe 配置
+
+2026-12-03 新增登录后一次性购买积分包：US$9.90 / 400 积分。正式商品 `prod_Vk630Cz7ksMc8P`、Price `price_1Uibre7UYmtkCYxVdnHvV8dt` 已配置；上线须先执行 `0011_credit_packs.sql`。396 项自动测试、类型检查、构建、静态资源审计和独立复审通过。实际发布及线上验收进度见 [积分包发布进度](docs/superpowers/plans/2026-12-03-credit-pack-progress.md)。
 
 2026-10-18 晚间更新：取消新增绑卡试用，并上线 $5 USD 单次视频。正式产品为 `prod_VSqGsLmZ11cWIx`，一次性 Price 为 `price_1URuZz7UYmtkCYxVvj1nv7rN`；Price ID 是公开配置，已写入 `wrangler.jsonc`。yihao Chrome 中的 `claudemotionvideo` 商户已配置该产品及 8 项 Webhook 事件。数据库通过追加 `single_video_balances`、`single_video_ledger`、`generation_payments` 和触发器迁移，无需重建旧表。首次上线版本：`409460c4-19b0-4f05-973c-693c08a66351`。提交前独立发布目录复验：全量 328 项测试、类型检查、生产构建和静态资源审计通过；正式单次 Checkout 已验证为 US$5.00，不含订阅或自动续费，未进行真实扣款。此前的试用验收记录仅说明历史版本。
 
@@ -110,13 +122,15 @@ npx wrangler secret put STRIPE_SINGLE_VIDEO_PRICE
 
 `STRIPE_SINGLE_VIDEO_PRICE` 必须对应同一 Stripe 环境下的 USD 500 美分一次性 Price。一次购买发放 1 次独立生成次数，支持 10/15/30 秒、最多 4 张参考图和 1080p MP4 导出；新生成优先使用已购买次数。聊天修改和 AI 配音仍使用积分。失败任务退回实际扣除的次数或积分；重复回调、重复请求不会重复发放或扣除。该购买不改变用户订阅套餐。
 
-Webhook 地址为 `https://<应用域名>/api/billing/webhook`，配置 Stripe 端点时需将签名 secret 注入 `STRIPE_WEBHOOK_SECRET`。除订阅事件外，必须监听 `checkout.session.completed` 和 `checkout.session.async_payment_succeeded`；仅在服务端重新获取 Checkout 并确认已支付、商品/金额/币种/用户匹配后发放单次次数。
+`STRIPE_CREDIT_PACK_PRICE` 必须对应同一 Stripe 环境下、已启用的 USD 990 美分一次性 Price。登录用户每次购买获得 400 积分，可以重复购买且不自动续费。购买积分在账号存续期间不过期，不计入订阅的两倍滚存上限；消费时先用原有积分，再用购买积分。任务失败按实际扣款来源退回。价格页与账户页均有入口，独立配置未就绪时入口不可结账。原有订阅、$5 单视频和各项扣分不变。
+
+Webhook 地址为 `https://<应用域名>/api/billing/webhook`，配置 Stripe 端点时需将签名 secret 注入 `STRIPE_WEBHOOK_SECRET`。除订阅事件外，必须监听 `checkout.session.completed`、`checkout.session.async_payment_succeeded`、`checkout.session.async_payment_failed` 和 `checkout.session.expired`；仅在服务端重新获取 Checkout 并确认已支付、商品/金额/币种/用户匹配后发放次数或购买积分。异步失败通知核验后释放当前结账等待状态；过期通知只记事件，不发放权益。
 
 `node scripts/configure-stripe-webhook.mjs live` 会为本站创建或核对正式 Webhook；已有端点但本地缺少签名密钥时会停止，防止悄悄替换端点。受限服务端密钥需允许写入 Customers、Products、Prices、Customer Portal、Checkout Sessions、Webhook Endpoints，以及读取 Subscriptions、Invoices。生产密钥放入 Cloudflare Worker encrypted secrets；本地开发继续使用独立测试环境。
 
 截至 2026-10-18，https://claudemotionvideo.com 已通过 Cloudflare Workers 路由上线；www 返回保留路径/查询的 301 到根域。Stripe 测试 API 已验证 Checkout、三天绑卡试用、付款发点、重复 webhook 防重和 Portal；测试订阅均已取消，无实际扣款。正式账户激活及身份验证已由持有人完成，8项权限受限密钥、6个正式Price、固定Portal配置和Webhook已接入Cloudflare encrypted secrets，生产结账已开启。正式Checkout页面验证三天绑卡试用后19.90USD/月，年付166.80USD无试用；Portal按期末取消，签名Webhook健康检查200、错误签名400。验收Checkout均已过期，未创建真实付费订阅或实际扣款；真实扣款后的Webhook交付未作生产验收。
 
-Webhook 使用 Stripe API 版本 `2026-09-30.endive`，事件：`checkout.session.completed`、`checkout.session.async_payment_succeeded`、`customer.subscription.created`、`customer.subscription.updated`、`customer.subscription.deleted`、`invoice.paid`、`invoice.payment_failed`、`invoice.payment_action_required`。必须使用该版本对应的 invoice parent/line price 字段；价格映射、密钥与 webhook 必须来自同一模式。正式环境不要放入测试密钥。
+Webhook 使用 Stripe API 版本 `2026-09-30.endive`，当前 10 项事件：`checkout.session.completed`、`checkout.session.async_payment_succeeded`、`checkout.session.async_payment_failed`、`checkout.session.expired`、`customer.subscription.created`、`customer.subscription.updated`、`customer.subscription.deleted`、`invoice.paid`、`invoice.payment_failed`、`invoice.payment_action_required`。必须使用该版本对应的 invoice parent/line price 字段；价格映射、密钥与 webhook 必须来自同一模式。正式环境不要放入测试密钥。
 
 ## 部署
 
@@ -139,7 +153,7 @@ Webhook 使用 Stripe API 版本 `2026-09-30.endive`，事件：`checkout.sessio
 npm run deploy
 ```
 
-此命令先构建，再运行 `wrangler deploy`。当前 `wrangler.jsonc` 声明了项目 D1/R2/Workflow 绑定、根域及 www 路由和 workers.dev；代码库内的声明并不证明自定义域路由或 Stripe 审核已完成。部署结果应在 Cloudflare Dashboard 和应用域名分别验证。
+此命令先构建，再运行 `wrangler deploy`。生产已有独立设置的环境变量时使用 `npx wrangler deploy --keep-vars` 保留它们，并核对新增 Price ID。当前 `wrangler.jsonc` 声明了项目 D1/R2/Workflow 绑定、根域及 www 路由和 workers.dev；代码库内的声明并不证明自定义域路由或 Stripe 审核已完成。部署结果应在 Cloudflare Dashboard 和应用域名分别验证。
 
 ## 实际能力与限制
 

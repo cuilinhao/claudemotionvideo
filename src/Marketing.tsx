@@ -1,5 +1,5 @@
-import { useRef, useState } from "react";
-import { Link, NavLink, useParams } from "react-router-dom";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link, NavLink, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowDown,
   ArrowLeft,
@@ -712,38 +712,68 @@ export function PricingPage({
   onAuth,
   billingEnabled,
   singleVideoEnabled = false,
+  creditPackEnabled = false,
+  checkoutReady = true,
 }: {
   user: User | null;
-  onAuth: (m: AuthMode) => void;
+  onAuth: (m: AuthMode, callbackURL?: string) => void;
   billingEnabled: boolean;
   singleVideoEnabled?: boolean;
+  creditPackEnabled?: boolean;
+  checkoutReady?: boolean;
 }) {
+  type CheckoutChoice = Plan | "single-video" | "credit-pack";
+  const location = useLocation();
+  const navigate = useNavigate();
+  const creditPackCard = useRef<HTMLElement>(null);
+  const consumedCallback = useRef(false);
   const [yearly, setYearly] = useState(false);
-  const [loading, setLoading] = useState<Plan | "single-video" | null>(null);
+  const [loading, setLoading] = useState<CheckoutChoice | null>(null);
   const [error, setError] = useState("");
-  async function buy(plan: Plan | "single-video") {
+  const buy = useCallback(async (plan: CheckoutChoice) => {
     setError("");
     if (!user) {
-      onAuth("register");
+      if (plan === "credit-pack") onAuth("login", "/pricing?checkout=credit-pack");
+      else onAuth("register");
       return;
     }
-    if (plan === "single-video" ? !singleVideoEnabled : !billingEnabled) {
+    const enabled = plan === "credit-pack" ? creditPackEnabled : plan === "single-video" ? singleVideoEnabled : billingEnabled;
+    if (!enabled) {
       setError("Checkout is not available yet. Please try again later.");
       return;
     }
     setLoading(plan);
     try {
-      const r = plan === "single-video" ? await api.checkoutSingleVideo() : await api.checkout(plan, yearly ? "year" : "month");
+      const r = plan === "credit-pack" ? await api.checkoutCreditPack()
+        : plan === "single-video" ? await api.checkoutSingleVideo()
+        : await api.checkout(plan, yearly ? "year" : "month");
       window.location.assign(r.url);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not start checkout.");
     } finally {
       setLoading(null);
     }
-  }
+  }, [billingEnabled, creditPackEnabled, onAuth, singleVideoEnabled, user, yearly]);
+  useEffect(() => {
+    const query = new URLSearchParams(location.search);
+    if (query.get("checkout") !== "credit-pack") {
+      consumedCallback.current = false;
+      return;
+    }
+    if (!checkoutReady || consumedCallback.current) return;
+    // 消费一次回跳选择，刷新页面不会再次发起结账。
+    consumedCallback.current = true;
+    query.delete("checkout");
+    const search = query.toString();
+    navigate({pathname: location.pathname, search: search ? `?${search}` : "", hash: "#credit-pack"}, {replace: true});
+    if (creditPackEnabled) void buy("credit-pack");
+  }, [buy, checkoutReady, creditPackEnabled, location.pathname, location.search, navigate]);
+  useEffect(() => {
+    if (location.hash === "#credit-pack") creditPackCard.current?.scrollIntoView?.();
+  }, [location.hash]);
   return (
-    <main className="wrap content-page pricing-page">
-      <div className="page-title">
+    <main className="wrap content-page pricing-page pricing">
+      <div className="page-title page-head">
         <p className="eyebrow">PLANS / 2026</p>
         <h1>
           Room to make
@@ -751,40 +781,67 @@ export function PricingPage({
           <span className="text-outline">more.</span>
         </h1>
         <p>
-          Credits refill every month. Unused credits roll over, up to twice your
+          Subscription credits refill every month. Unused subscription credits roll over, up to twice your
           monthly amount.
         </p>
-        <div className="billing-toggle">
+        <div className="billing-toggle interval-tabs" role="group" aria-label="Billing interval">
           <button
-            className={!yearly ? "active" : ""}
+            aria-pressed={!yearly}
             onClick={() => setYearly(false)}
           >
             Monthly
           </button>
           <button
-            className={yearly ? "active" : ""}
+            aria-pressed={yearly}
             onClick={() => setYearly(true)}
           >
-            Yearly <span>UP TO −50%</span>
+            Yearly <span className="save">Up to −50%</span>
           </button>
         </div>
       </div>
-      {error && <div className="inline-error">{error}</div>}
-      <article className="plan-card plan-popular single-video-card" id="single-video"><div className="popular-flag">ONE-TIME PAYMENT</div><h2>One video</h2><div className="plan-price">$5 <small>USD / video</small></div><p>No subscription. No automatic renewal.</p><ul><li>One new video generation · 10, 15 or 30 seconds</li><li>Up to 4 reference images · 1080p MP4 export</li><li>Built-in music and audio uploads included</li></ul><p>Extra edits and AI voiceover use subscription credits. Registration includes 0 free videos; no card binding is required to create an account.</p><button className="button button-primary" disabled={loading !== null} onClick={() => void buy("single-video")}>{loading === "single-video" ? "Opening…" : "Buy one video · $5"}</button></article>
+      {error && <div className="inline-error" role="alert">{error}</div>}
+      <div className="pricing-one-time">
+        <article className="plan single-video-card" id="single-video">
+          <span className="badge">One-time payment</span>
+          <h2>One video</h2>
+          <div className="price">$5 <small>USD / video</small></div>
+          <p>No subscription. No automatic renewal.</p>
+          <ul>
+            <li>One new video generation · 10, 15 or 30 seconds</li>
+            <li>Up to 4 reference images · 1080p MP4 export</li>
+            <li>Built-in music and audio uploads included</li>
+          </ul>
+          <p>Extra edits and AI voiceover use credits. Registration includes 0 free videos. No card binding is required to create an account.</p>
+          <button className="btn primary" disabled={loading !== null} onClick={() => void buy("single-video")}>
+            {loading === "single-video" ? "Opening…" : "Buy one video · $5"}
+          </button>
+        </article>
+        <article className="plan credit-pack-card" id="credit-pack" ref={creditPackCard} aria-labelledby="react-credit-pack-title">
+          <span className="badge">One-time payment</span>
+          <h2 id="react-credit-pack-title">Credit pack</h2>
+          <div className="price">$9.90 <small>USD / pack</small></div>
+          <p>400 credits for new videos, edits and AI voiceover.</p>
+          <p>Credits never expire. No subscription or automatic renewal.</p>
+          <button className="btn primary" disabled={loading !== null || !creditPackEnabled} onClick={() => void buy("credit-pack")}>
+            {loading === "credit-pack" ? "Opening…" : "Buy 400 credits · $9.90"}
+          </button>
+          {checkoutReady && !creditPackEnabled && <p className="muted small">Credit pack checkout is being configured. Please try again later.</p>}
+        </article>
+      </div>
       <div className="plans-grid">
         {plans.map((p) => (
           <article
             key={p.id}
-            className={`plan-card ${p.popular ? "plan-popular" : ""}`}
+            className={`plan ${p.popular ? "hot" : ""}`}
           >
-            {p.popular && <div className="popular-flag">MOST POPULAR</div>}
+            {p.popular && <span className="badge">Most popular</span>}
             <div className="plan-top">
               <span className="plan-name">{p.name}</span>
               <span className="plan-icon">
                 <Sparkles size={15} />
               </span>
             </div>
-            <div className="plan-price">
+            <div className="price">
               ${yearly ? p.yearly : p.monthly}
               <small>/ month</small>
             </div>
@@ -817,7 +874,7 @@ export function PricingPage({
               )}
             </ul>
             <button
-              className={`button ${p.popular ? "button-primary" : "button-outline"} full`}
+              className={`btn ${p.popular ? "primary" : ""}`}
               onClick={() => void buy(p.id)}
               disabled={loading !== null}
             >
@@ -847,7 +904,7 @@ export function PricingPage({
           <article>
             <h3>How much does a video cost?</h3>
             <p>
-              With a subscription, 10 seconds costs 80 credits, 15 seconds 100, and 30 seconds 160.
+              A 10-second video costs 80 credits, 15 seconds 100, and 30 seconds 160.
               Chat edits are 20 credits. Optional AI voiceover is another 20
               credits per generation; built-in music and audio uploads use no credits.
             </p>
@@ -855,7 +912,7 @@ export function PricingPage({
           <article>
             <h3>How do image uploads count?</h3>
             <p>
-              The $5 one-time generation includes up to four images. With subscription credits, the first adds 60 credits and each
+              The $5 one-time generation includes up to four images. When paying with credits, the first adds 60 credits and each
               additional image adds 20.
             </p>
           </article>
@@ -876,7 +933,7 @@ export function PricingPage({
           <article>
             <h3>Can I buy just one video?</h3>
             <p>
-              Yes. Pay $5 USD once for one new video generation, with no subscription or automatic renewal. Registration includes 0 free videos. Extra edits and AI voiceover use subscription credits.
+              Yes. Pay $5 USD once for one new video generation, with no subscription or automatic renewal. Registration includes 0 free videos. Extra edits and AI voiceover use credits.
             </p>
           </article>
           <article>
@@ -888,7 +945,7 @@ export function PricingPage({
           </article>
         </div>
         <p className="fine-print">
-          Unused credits roll over up to 2× your monthly plan credits. Failed
+          Unused subscription credits roll over up to 2× your monthly plan credits. Purchased credits never expire and do not count toward that limit. Failed
           generations return credits automatically. For subscription charge
           questions, contact support; cancel before renewal to stop the next
           charge. <Link to="/refund">Refund details</Link>.
@@ -1169,7 +1226,7 @@ export function LegalPage({
         ],
         [
           "Credits and subscriptions",
-          "Credits are consumed when a generation or edit starts. Failed jobs that do not produce a video return credits automatically. Plans renew until cancelled; cancellation takes effect at the end of the paid period.",
+          "Credits are consumed when a generation or edit starts. Failed jobs that do not produce a video return credits automatically. Plans renew until cancelled; cancellation takes effect at the end of the paid period. Credit packs are one-time purchases with no automatic renewal. Purchased credits do not expire or count toward the subscription rollover limit.",
         ],
         [
           "Acceptable use",
@@ -1205,7 +1262,7 @@ export function LegalPage({
       body: [
         [
           "Unused credits",
-          "If a generation fails on our side or cannot produce a video, the credits used for that job are returned automatically. For subscription charge questions, contact support so we can review the account and payment.",
+          "If a generation fails on our side or cannot produce a video, the credits used for that job are returned automatically. For subscription or credit pack charge questions, contact support so we can review the account and payment.",
         ],
         [
           "Failed generations",

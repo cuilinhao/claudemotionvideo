@@ -75,7 +75,7 @@ export async function createJob(env: Env, user: UserRow, input: JobInput) {
         .bind(id, user.id, projectId, input.prompt, input.aspect, input.duration, JSON.stringify(input.assetIds), previous?.id ?? null, input.selectedShot ?? null, cost, input.idempotencyKey, requestHash, now, now),
     ]);
   } catch (error) {
-    if (String(error).includes('INSUFFICIENT_CREDITS')) throw new ApiError(402, previous ? `This edit needs ${cost} credits. Choose a subscription to continue.` : `Buy one video for $5 or choose a subscription to cover ${cost} credits.`, 'INSUFFICIENT_CREDITS');
+    if (String(error).includes('INSUFFICIENT_CREDITS')) throw new ApiError(402, previous ? `This edit needs ${cost} credits. Buy a credit pack or choose a subscription to continue.` : `Buy one video for $5, buy a credit pack, or choose a subscription to cover ${cost} credits.`, 'INSUFFICIENT_CREDITS');
     if (await env.DB.prepare('SELECT job_id FROM generation_payments WHERE job_id=?').bind(id).first() || await env.DB.prepare('SELECT id FROM credit_ledger WHERE external_key=?').bind(`job:${id}`).first()) {
       const concurrent = await env.DB.prepare('SELECT * FROM jobs WHERE id=? AND user_id=?').bind(id, user.id).first<JobRow>();
       if (concurrent && concurrent.request_hash === requestHash) return chargeResult(env.DB, concurrent);

@@ -71,7 +71,7 @@ async function request<T>(url: string, init: RequestInit = {}): Promise<T> {
 }
 
 export const api = {
-  me: () => request<{ user: User | null; billingEnabled: boolean; singleVideoEnabled: boolean; providers: AuthProviders }>("/api/me"),
+  me: () => request<{ user: User | null; billingEnabled: boolean; singleVideoEnabled: boolean; creditPackEnabled: boolean; providers: AuthProviders }>("/api/me"),
   socialSignIn: (provider: "google", callbackURL: string) =>
     request<{ url: string }>("/api/auth/sign-in/social", {
       method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ provider, callbackURL }),
@@ -159,6 +159,8 @@ export const api = {
     }),
   checkoutSingleVideo: () =>
     request<{ url: string }>("/api/billing/checkout-single-video", { method: "POST" }),
+  checkoutCreditPack: () =>
+    request<{ url: string }>("/api/billing/checkout-credit-pack", { method: "POST" }),
   portal: () =>
     request<{ url: string }>("/api/billing/portal", { method: "POST" }),
   saveMp4: (projectId: string, versionId: string, blob: Blob, audioRevision: number) =>

@@ -811,8 +811,8 @@ export function StudioPage({
   const currentScene = studioScenarios.find(s => s.id === sceneId);
   const controlsDisabled = busy || exporting || uploading || assetsLoading;
   const composer = <div className="ed-ask"><div className="composer">
-    {!hasProject && <p className="muted small cmv-generation-balance">{user ? `${user.singleVideoGenerations ?? 0} purchased video generation${user.singleVideoGenerations === 1 ? '' : 's'} remaining · ${generationPayment.label} for this video` : 'Registration includes 0 free videos. Buy one video for $5 or choose a subscription.'} <a href="/pricing#single-video">Buy one video · $5</a></p>}
-    {hasProject && <p className="muted small cmv-generation-balance">Extra edits and AI voiceover use subscription credits.</p>}
+    {!hasProject && <p className="muted small cmv-generation-balance">{user ? `${user.singleVideoGenerations ?? 0} purchased video generation${user.singleVideoGenerations === 1 ? '' : 's'} remaining · ${generationPayment.label} for this video` : 'Registration includes 0 free videos.'} <a href="/pricing#single-video">Buy one video · $5</a> · <a href="/pricing#credit-pack">Buy credits</a></p>}
+    {hasProject && <p className="muted small cmv-generation-balance">Extra edits and AI voiceover use credits. <a href="/pricing#credit-pack">Buy credits</a></p>}
     {brandColors.length > 0 && <div className="cmp-added"><span className="pchip">{brandColors.map(color => <i key={color} className="dot" style={{ background: color }} />)}Brand colours<button aria-label="Remove brand colours" onClick={() => setBrandColors([])}>×</button></span></div>}
     {(error || previewDocument.error) && <p className="error" role="alert">{error || previewDocument.error}</p>}
     <div className="ed-ask-box" onDragOver={event => { if (event.dataTransfer.types.includes('Files')) event.preventDefault(); }} onDrop={event => { event.preventDefault(); if (!controlsDisabled) void uploadFiles(event.dataTransfer.files); }}>
