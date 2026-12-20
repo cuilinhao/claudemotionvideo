@@ -1,0 +1,82 @@
+{
+  "date": "2026-12-20",
+  "edition": "nightly",
+  "title": "5 GPT-6.3 Astra video prompts that guide the eye",
+  "description": "Watch a T. rex vanish on pause, follow a shoal through a lagoon and turn a corner in Edinburgh. Try five creators’ prompts for motion, light and camera placement.",
+  "intro": "Where do you look when a scene starts moving? Try pausing the second clip. The dinosaur gets hard to find. In the first clip, a strip of reflected light still leads you down the street. These five prompts show how to direct attention with movement, lighting and camera position.",
+  "closing": "Take the first prompt and lock the camera at the entrance to the lane. Keep the lighting and street details the same. Compare the two opening shots with a friend and ask where they looked first. Did the reflection lead them as far down the road as the moving camera did?",
+  "cases": [
+    {
+      "author": "norio",
+      "post": "2132064425373016086",
+      "published": "2026-12-13",
+      "likes": 2962,
+      "duration": 20,
+      "src": "https://video.twimg.com/amplify_video/2132063135528067072/vid/avc1/1280x720/9bQvX1YKnyF4uxJ-.mp4?tag=29",
+      "poster": "https://pbs.twimg.com/amplify_video_thumb/2132063135528067072/img/3A7yzac1Gmggk3lf.jpg",
+      "title": "Follow the light down a rain-soaked lane",
+      "alt": "Warm windows and pink sky reflected on a narrow residential street in Japan at dusk",
+      "note": "At seven seconds, look up at the cables crossing the pink sky. When the camera dips back toward the street, the same pink appears between patches of dull asphalt. Norio’s prompt gives the light two different surfaces to hit. The clip shows a walk through the resulting Three.js scene.",
+      "label": "Condensed translation from Japanese",
+      "prompt": "Build a walkable Japanese side street in Three.js just after rain. Set it at dusk, with cool skylight and warm lamps in the windows. Break up the asphalt with glossy puddles and rough, drying patches. Let the overhead wires stand out against the sky. Use an eye-level wide lens with a slight step rhythm. Walk the route in a browser and check the reflections from several angles."
+    },
+    {
+      "author": "AnkanXplorer",
+      "post": "2132172415530901881",
+      "published": "2026-12-13",
+      "likes": 2901,
+      "duration": 12,
+      "src": "https://video.twimg.com/amplify_video/2132169273409970176/vid/avc1/720x720/Mx74DKcb5GmxfXjO.mp4?tag=29",
+      "poster": "https://pbs.twimg.com/amplify_video_thumb/2132169273409970176/img/Zu8f0ceP7JfhoVrP.jpg",
+      "promptPost": "2132201169212850413",
+      "title": "Pause the running T. rex",
+      "alt": "A square field of tiny red, blue, orange and yellow particles",
+      "note": "Watch the center of the square for a few seconds, then hit pause. Try to trace the dinosaur’s back. The prompt keeps the same mix of dots on both sides of that invisible edge. Press play again to see how the dots moving together make a shape.",
+      "label": "Condensed from the original prompt",
+      "prompt": "Animate a running T. rex using a field of tiny red, blue, orange and yellow dots on a dark canvas. Give every region the same density, color mix, size and brightness. Use motion alone to reveal the animal. Keep every dot in place when playback pauses. Make a seamless 12-second square loop at 1080 × 1080 and 60 fps. Export an MP4 and check several still frames for a visible outline."
+    },
+    {
+      "author": "synabreu",
+      "post": "2132386930625327174",
+      "published": "2026-12-14",
+      "likes": 2756,
+      "duration": 180,
+      "src": "https://video.twimg.com/amplify_video/2132386626915733505/vid/avc1/1280x720/w9nQjChee-vBpEOa.mp4?tag=29",
+      "poster": "https://pbs.twimg.com/amplify_video_thumb/2132386626915733505/img/mZ6NUedw-1f8C5tB.jpg",
+      "promptPost": "2132674220111036426",
+      "title": "Swim alongside a school of fish",
+      "alt": "Sunlight falling across a school of silver fish above a coral reef",
+      "note": "Around 14 seconds, the open blue water leaves room for a school of fish to turn. At 1:06 the frame fills with anemones, and you can follow one clownfish through the tentacles. The creator shared this shorter prompt for readers who want to try the idea. The full three-minute film took a longer process.",
+      "label": "Creator’s suggested starting prompt",
+      "prompt": "Create a photorealistic, immersive first-person video of snorkeling in a blue lagoon with a sea turtle, an octopus, and manta rays."
+    },
+    {
+      "author": "EHuanglu",
+      "post": "2132165087683371222",
+      "published": "2026-12-13",
+      "likes": 1809,
+      "duration": 29.81,
+      "src": "https://video.twimg.com/amplify_video/2132164816248930305/vid/avc1/1280x720/FNIBHl4FvKbucJEo.mp4?tag=29",
+      "poster": "https://pbs.twimg.com/amplify_video_thumb/2132164816248930305/img/TQIrCiYwDzlOhGpJ.jpg",
+      "title": "Let a heartbeat carry a product shot",
+      "alt": "An Apple Watch face with a red heart and a pulse line on a black background",
+      "note": "In this unofficial Apple concept, stop at 11 seconds. A red line runs across the black space on either side of the watch. The pulse gives the viewer a reason to look back at the display. For your own product, pick a single reading that can drive the rhythm of a shot.",
+      "label": "Original prompt",
+      "prompt": "make an Apple commercial using code-driven motion graphics"
+    },
+    {
+      "author": "w1379_",
+      "post": "2133134972399784318",
+      "published": "2026-12-16",
+      "likes": 1347,
+      "duration": 44,
+      "src": "https://video.twimg.com/amplify_video/2133132442022420480/vid/avc1/1280x720/dyi3AKYgtrluukrB.mp4?tag=14",
+      "poster": "https://pbs.twimg.com/amplify_video_thumb/2133132442022420480/img/_XHrjB8CXGKf4slD.jpg",
+      "title": "Turn a corner in Edinburgh",
+      "alt": "A view across Waverley Bridge toward the stone buildings of Edinburgh’s Old Town",
+      "note": "Evan Brooks used one editable Blender scene for 14 shots. Compare the broad view at three seconds with the close pass around a stone wall at 16 seconds. The second angle shows why the brief asks for buildings that extend beyond the first camera position. Brooks links the full Chinese prompt and project in the post.",
+      "label": "Condensed translation from Chinese",
+      "prompt": "Rebuild part of Edinburgh’s Old Town in Blender, starting at the reference view from Waverley Bridge. Check maps, street views and architectural photos for how the streets climb and where the buildings meet. Extend the model far enough to keep walking past the opening view. Show weathered sandstone, soot, repairs and rain-darkened paving under an overcast sky. Compare the scene with the references and refine it."
+    }
+  ]
+}
