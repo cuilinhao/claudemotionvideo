@@ -6,7 +6,9 @@ import { toolPages } from './seo/tool-content.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
+const astraPaths = new Set(JSON.parse(await readFile(path.join(root, 'shared/astra-posts.json'), 'utf8')).map(post => post.path));
 const expectedStaticRoutes = [
+  ...astraPaths,
   '/', '/pricing', '/blogs', '/terms', '/privacy', '/opus-5-5-video-generator',
   '/examples', '/effects', '/featured', '/contact', '/refunds',
   '/blogs/opus-5-5-video-prompt-guide', '/blogs/opus-5-5-video-examples',
@@ -125,6 +127,11 @@ async function inspectHtml(file, route) {
     for (const attribute of ['src', 'poster', 'href', 'xlink:href', 'data-src']) {
       const ref = attrs.get(attribute);
       if (ref === undefined) continue;
+      // 只允许案例播放器和博客最新一期的封面使用 X 的指定媒体路径。
+      const player = astraPaths.has(route) && tagName === 'video';
+      const cover = route === '/blogs' && tagName === 'img' && attrs.get('class') === 'astra-cover';
+      if (player && attribute === 'src' && /^https:\/\/video\.twimg\.com\/(?:amplify_video|ext_tw_video)\/\d+\/vid\/(?:avc1\/)?\d+x\d+\/[\w-]+\.mp4(?:\?tag=\d+)?$/.test(ref)) continue;
+      if (((player && attribute === 'poster') || (cover && attribute === 'src')) && /^https:\/\/pbs\.twimg\.com\/(?:amplify_video|ext_tw_video)_thumb\/\d+\/img\/[\w-]+\.(jpg|png|webp)$/.test(ref)) continue;
       const navigation = tagName === 'a' || (tagName === 'link' && /^(?:canonical|alternate|author|license)$/i.test(rel));
       const target = await requireLocal(ref, file, `${tagName}[${attribute}]`, navigation);
       if (!target) continue;

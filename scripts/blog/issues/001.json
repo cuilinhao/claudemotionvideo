@@ -1,0 +1,83 @@
+{
+  "date": "2026-12-20",
+  "edition": "launch",
+  "title": "5 GPT-6.3 Astra video prompts, from a moth to a palace",
+  "description": "Watch a bat track a moth, a ruined palace rebuild itself and a V8 take shape. Compare five creators’ GPT-6.3 Astra videos with the prompts behind them.",
+  "intro": "How much direction does a video prompt need? Compare a shot-by-shot SVG template with a nine-word launch brief. Each clip sits beside a prompt you can copy and a link to the creator’s post.",
+  "closing": "Try the moth sequence with the sound off. If you can still tell how the bat measures distance, the motion is doing its job. For your own explainer, pick one moment like that and ask for a rough cut before rendering the whole film.",
+  "cases": [
+    {
+      "title": "How a bat finds a moth",
+      "author": "op7418",
+      "post": "2132042011633144070",
+      "article": true,
+      "published": "2026-12-13",
+      "likes": 527,
+      "duration": 46,
+      "src": "https://video.twimg.com/amplify_video/2132039422485184512/vid/avc1/1280x720/E3MUk7fZEUbrc3lI.mp4?tag=29",
+      "poster": "https://pbs.twimg.com/amplify_video_thumb/2132039422485184512/img/AcIxiNwqBVBxNFqu.jpg",
+      "alt": "Illustrated moth on a flower against an orange sun",
+      "note": "Around ten seconds in, blue arcs make the bat’s ultrasound visible. Guizang shared an SVG explainer template after making this clip. The narration used SeedAudio 1.5.",
+      "label": "Adapted from Guizang’s template",
+      "prompt": "Make a short SVG explainer about how a bat locates a moth in the dark. Open on a flower at dusk. Trace a sound wave from the bat to the moth and back, then show how the delay reveals the distance. Return to the chase as the gap closes. Move nearby leaves faster than the distant hills. Preview the key shots without captions before finishing the animation."
+    },
+    {
+      "title": "Rebuilding the Old Summer Palace",
+      "author": "Khazix0918",
+      "post": "2132275712455540912",
+      "promptPost": "2132291944424558742",
+      "published": "2026-12-14",
+      "likes": 17618,
+      "duration": 92.5,
+      "src": "https://video.twimg.com/amplify_video/2132274300627615744/vid/avc1/1280x720/N9OuLhizPGcm_Oq9.mp4?tag=29",
+      "poster": "https://pbs.twimg.com/amplify_video_thumb/2132274300627615744/img/VoMjQD9BuK2ekEMx.jpg",
+      "alt": "A cinematic reconstruction of Yuanmingyuan in Beijing",
+      "note": "The ruins give the viewer a fixed point before time runs backward. The creator later flagged a historical detail worth checking. The film shows flowing fountains that may already have stopped working by 1860.",
+      "label": "Condensed English adaptation",
+      "prompt": "Use Blender to reconstruct Yuanmingyuan before its destruction in 1860. Work from historical plans, maps, paintings and research on the gardens, waterways and interiors. Open on the ruins today, rewind time and take the viewer on a 90-second 4K camera tour. Review the materials, lighting and scale in each shot before rendering again."
+    },
+    {
+      "title": "A launch film in nine words",
+      "author": "baran__robin",
+      "post": "2131546810984603878",
+      "published": "2026-12-12",
+      "likes": 1738,
+      "duration": 30,
+      "src": "https://video.twimg.com/amplify_video/2131544282443988992/vid/avc1/1280x720/vn0EvPtwF2nbPTuE.mp4?tag=29",
+      "poster": "https://pbs.twimg.com/amplify_video_thumb/2131544282443988992/img/xtZHfYhs--CMTDQw.jpg",
+      "alt": "Colorful animated lettering for the Higgsfield launch film",
+      "note": "Look at the shift from the row of app icons to a face framed by an editing timeline. For a product you own, replace the handle and name the one interaction you want viewers to remember.",
+      "label": "Original prompt",
+      "prompt": "Create a launch video for @higgsfield_ai. Make no mistakes."
+    },
+    {
+      "title": "Start inside a Ferrari V8",
+      "author": "Melothemyth777",
+      "post": "2131670599596650608",
+      "published": "2026-12-12",
+      "likes": 1456,
+      "duration": 90,
+      "src": "https://video.twimg.com/amplify_video/2131670207110217728/vid/avc1/1280x720/w19IOMAS4KkWYYuR.mp4?tag=29",
+      "poster": "https://pbs.twimg.com/amplify_video_thumb/2131670207110217728/img/D7K3rvPZM5h0lOq2.jpg",
+      "alt": "Close-up of the internal parts of a V8 engine",
+      "note": "The Turkish prompt means “Start by building the V8 engine of a Ferrari 458 Italia.” Watch how a single piston fills the frame. Asking for one component gives the camera somewhere specific to begin.",
+      "label": "Original prompt in Turkish",
+      "lang": "tr",
+      "prompt": "Ferrari 458 Italia’nın V8 motorunu inşa ederek başla."
+    },
+    {
+      "title": "A water drop takes the lead",
+      "author": "MatthewBerman",
+      "post": "2131483662709592168",
+      "published": "2026-12-11",
+      "likes": 9333,
+      "duration": 60,
+      "src": "https://video.twimg.com/amplify_video/2131483325835694080/vid/avc1/720x1280/nQJJF35-jk5i0Rf3.mp4?tag=29",
+      "poster": "https://pbs.twimg.com/amplify_video_thumb/2131483325835694080/img/1x9RnV1okX7XhD6d.jpg",
+      "alt": "A cartoon water droplet against storm clouds in a vertical video",
+      "note": "A tearful droplet gets a dramatic opening before the clip jumps to a cat riding a shark. Try giving the same exaggerated treatment to one object, then keep that object on screen through every cut.",
+      "label": "Original prompt",
+      "prompt": "Make the most AI-slop video you possibly can"
+    }
+  ]
+}

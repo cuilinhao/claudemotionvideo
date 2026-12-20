@@ -1,4 +1,7 @@
+import astraPosts from '../shared/astra-posts.json' with { type: 'json' };
+
 export const PUBLIC_PAGE_PATHS = new Set([
+  ...astraPosts.map(post => post.path),
   '/effects/letter-drop-animation', '/effects/masked-rise-animation',
   '/effects/typewriter-cursor-animation', '/effects/stretch-slide-in-animation',
   '/effects/squash-and-stretch-animation', '/effects/outline-echo-effect',

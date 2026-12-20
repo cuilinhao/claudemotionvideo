@@ -1,0 +1,37 @@
+.astra-guides { margin: 3rem 0 1rem; }
+.astra-archive { margin: 2rem 0; }
+.astra-archive summary { cursor: pointer; font-weight: 600; margin-bottom: .75rem; }
+.astra-archive a { display: flex; gap: 1.25rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+.astra-archive time { flex: none; color: var(--text-2); }
+.astra-post { padding: clamp(1.5rem, 3vw, 2.75rem) 0; font-size: 17px; line-height: 1.55; }
+.astra-post a, .astra-archive a { color: inherit; text-decoration: underline; text-underline-offset: .22em; }
+.astra-post a:hover, .astra-archive a:hover { color: var(--coral-2); }
+.astra-head h1 { font: 400 clamp(2.2rem, 4.6vw, 4.1rem)/1.08 var(--headline); text-wrap: balance; margin: 1rem 0; max-width: 32ch; letter-spacing: -.035em; }
+.astra-date, .astra-clip figcaption, .astra-actions, .astra-end p + p {
+  color: var(--text-2); font-size: .9rem;
+}
+.astra-head p, .astra-end { max-width: 74ch; }
+.astra-head p { margin: 0; color: var(--text-2); font-size: clamp(1.05rem, 1.6vw, 1.25rem); }
+.astra-clip {
+  border-top: 1px solid var(--line-2); display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 4rem);
+  margin-top: clamp(1.75rem, 3vw, 2.75rem); padding-top: clamp(1.75rem, 3vw, 2.75rem); scroll-margin-top: 60px;
+}
+.astra-clip figure { margin: 0; min-width: 0; }
+.astra-clip video { width: 100%; aspect-ratio: 16/9; object-fit: contain; background: black; display: block; }
+.astra-clip video.portrait { aspect-ratio: 1; max-height: 70vh; }
+.astra-clip figcaption, .astra-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem 1.25rem; }
+.astra-clip figcaption { justify-content: space-between; margin-top: .85rem; }
+.astra-post h2 { font-size: clamp(1.65rem, 2.5vw, 2.25rem); line-height: 1.13; letter-spacing: -.03em; margin: 0; }
+.astra-brief > p { color: var(--text-2); margin: .85rem 0 1.35rem; }
+.astra-text { padding-left: 1rem; border-left: 3px solid var(--coral); overflow-wrap: anywhere; }
+.astra-text strong { font-size: .9rem; color: var(--coral-2); }
+.astra-text p { margin: .3rem 0 1.25rem; white-space: pre-wrap; }
+.astra-actions .btn { color: var(--text); }
+.astra-end { margin: 4rem 0 1rem; }
+@media (max-width: 840px) {
+  .astra-clip { display: flex; flex-direction: column; gap: 1.25rem; }
+  .astra-clip video.portrait { aspect-ratio: 9/16; }
+  .astra-clip figcaption { font-size: .82rem; }
+  .astra-archive a { flex-direction: column; gap: .25rem; }
+}

@@ -12,6 +12,7 @@ Independent product. Not affiliated with Anthropic.
 - Animated title generator: https://cmotionvideo.com/animated-title-generator
 - Examples (470+ real clips with prompts): https://cmotionvideo.com/examples
 - Effects library: https://cmotionvideo.com/effects
+- Video prompt case studies and guides: https://cmotionvideo.com/blogs
 - Pricing: https://cmotionvideo.com/pricing
 
 ## Specs

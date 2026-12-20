@@ -13,6 +13,8 @@ function auditFixture() {
     const file = path.join(root, relative); mkdirSync(path.dirname(file), { recursive: true }); writeFileSync(file, content);
   };
   mkdirSync(path.join(root, 'scripts/seo'), { recursive: true });
+  mkdirSync(path.join(root, 'shared'));
+  cpSync('shared/astra-posts.json', path.join(root, 'shared/astra-posts.json'));
   for (const relative of ['scripts/audit-reference.mjs', 'scripts/seo/effect-routes.mjs', 'scripts/seo/tool-content.mjs']) cpSync(relative, path.join(root, relative));
   for (const route of [...PUBLIC_PAGE_PATHS, '/studio', '/my-videos', '/reset-password', '/sign-in', '/account', '/refund']) write(`dist${route === '/' ? '' : route}/index.html`, '<html><head></head><body>Fixture</body></html>');
   write('dist/404.html', '<html>Not found</html>');

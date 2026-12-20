@@ -8,6 +8,8 @@ import { effectContent } from './seo/effect-content.mjs';
 import { renderEffectPage } from './seo/effect-pages.mjs';
 import { generateLlmsFull } from './seo/llms.mjs';
 import { linkLibraryTool } from './seo/navigation.mjs';
+import { issues, index } from './blog/issues.mjs';
+import { renderBlog, renderIssue } from './blog/render.mjs';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -84,6 +86,8 @@ async function build() {
   const tags = extractAppTags(appHtml);
   await ensureReactShells();
 
+  const manifest = JSON.parse(await readFile(path.join(root, 'shared/astra-posts.json'), 'utf8'));
+  if (JSON.stringify(manifest) !== JSON.stringify(index)) throw new Error('Run node scripts/blog/sync.mjs before building.');
   for (const route of staticRoutes) {
     const source = path.join(templates, route);
     const html = await readFile(source, 'utf8');
@@ -96,7 +100,16 @@ async function build() {
     const destination = path.join(dist, route);
     await mkdir(path.dirname(destination), { recursive: true });
     const output = route === 'index.html' ? transformHome(html) : ['examples/index.html', 'effects/index.html'].includes(route) ? linkLibraryTool(html) : html;
-    await writeFile(destination, injectAppTags(output, tags));
+    if (route === 'blogs/index.html') {
+      for (const issue of issues) {
+        const folder = path.join(dist, issue.path.slice(1));
+        await mkdir(folder, { recursive: true });
+        await writeFile(path.join(folder, 'index.html'), injectAppTags(renderIssue(html, issue), tags));
+      }
+      await writeFile(destination, injectAppTags(renderBlog(html, issues), tags));
+    } else {
+      await writeFile(destination, injectAppTags(output, tags));
+    }
   }
 
   const homepageSource = await readFile(path.join(templates, 'index.html'), 'utf8');
@@ -122,7 +135,7 @@ async function build() {
   await mkdir(path.dirname(alias), { recursive: true });
   await writeFile(alias, '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/refunds"><link rel="canonical" href="https://cmotionvideo.com/refunds"><title>Redirecting…</title></head><body><p>Redirecting to <a href="/refunds">Refund Policy</a>.</p><script>location.replace("/refunds"+location.search+location.hash)</script></body></html>\n');
   await unlink(referenceEntry);
-  console.log(`Built ${staticRoutes.length} reference pages, ${toolPages.length} tool pages, ${effectRoutes.length} effect pages, ${appRoutes.length} React route shells, and /refund redirect.`);
+  console.log(`Built ${staticRoutes.length} reference pages, ${issues.length} Astra posts, ${toolPages.length} tool pages, ${effectRoutes.length} effect pages, ${appRoutes.length} React route shells, and /refund redirect.`);
 }
 
 build().catch((error) => {

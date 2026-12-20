@@ -1,3 +1,5 @@
+import astraPosts from '../../shared/astra-posts.json';
+
 type GoogleTag = (...args: unknown[]) => void;
 declare global {
   interface Window {
@@ -24,6 +26,7 @@ const pageTitles = new Map([
   ['/examples', 'Examples'],
   ['/effects', 'Motion Effects'],
   ['/blogs', 'Blogs'],
+  ...astraPosts.map(({ path, title }): [string, string] => [path, title]),
   ['/studio', 'Studio'],
   ['/terms', 'Terms of Service'],
   ['/privacy', 'Privacy Policy'],
