@@ -1,8 +1,10 @@
 [
   {
     "name": "ShowMeBest.ai",
-    "href": "https://showmebest.ai/",
-    "rel": "nofollow noopener noreferrer"
+    "href": "https://showmebest.ai",
+    "title": "Featured on ShowMeBestAI",
+    "rel": "noopener noreferrer",
+    "badge": { "src": "https://showmebest.ai/badge/feature-badge-white.webp", "width": 220, "height": 60 }
   },
   {
     "name": "aat.ee",
