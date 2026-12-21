@@ -41,5 +41,12 @@
     "title": "Featured on Dofollow.Tools",
     "rel": "noopener noreferrer",
     "badge": { "src": "https://dofollow.tools/badge/badge_transparent.svg", "width": 180, "height": 54 }
+  },
+  {
+    "name": "AI Agents Directory",
+    "href": "https://aiagentsdirectory.com/agent/claude-motion-video",
+    "title": "Claude Motion Video - Featured on AI Agents Directory",
+    "rel": "noopener",
+    "badge": { "src": "https://aiagentsdirectory.com/featured-badge.svg?v=2024", "width": 200, "height": 50 }
   }
 ]
