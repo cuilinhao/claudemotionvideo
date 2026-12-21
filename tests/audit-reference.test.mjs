@@ -43,6 +43,17 @@ describe('reference route audit', () => {
     expect(result.stderr).toContain('img[src] still loads an external resource');
     expect(result.stderr).toContain('script[src] still loads an external resource');
   });
+  it('matches escaped badge query parameters and still rejects changes to the URL', () => {
+    const fixture = auditFixture();
+    const src = 'https://example.org/badge.svg?style=pill&theme=light';
+    fixture.write('shared/directory-links.json', JSON.stringify([{ badge: { src } }]));
+    const img = url => `<img class="cmv-directory-badge" loading="lazy" referrerpolicy="no-referrer" src="${url}">`;
+    const escaped = src.replaceAll('&', '&amp;');
+    fixture.write('dist/index.html', img(escaped));
+    expect(fixture.run().status).toBe(0);
+    fixture.write('dist/index.html', img(escaped + '&amp;extra=1'));
+    expect(fixture.run().status).toBe(1);
+  });
   it('accepts the public generated tool and effect routes emitted by the site', () => {
     const result = auditFixture().run();
     expect(result.stderr).toBe('');
