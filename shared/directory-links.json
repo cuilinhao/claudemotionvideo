@@ -57,5 +57,12 @@
     "title": "Claude Motion Video is verified on ToolTrove",
     "rel": "noopener",
     "badge": { "src": "https://tooltrove.net/badge/claude-motion-video.svg?t=ddfb54d0844c31d87ec0bd150be17bada2366afe&style=pill&theme=dark", "width": 184, "height": 34 }
+  },
+  {
+    "name": "TechTrendin",
+    "href": "https://www.techtrendin.com",
+    "title": "Featured on TechTrendin",
+    "rel": "noopener noreferrer",
+    "badge": { "src": "https://www.techtrendin.com/badges/featured-light.png", "width": 176, "height": 53 }
   }
 ]
