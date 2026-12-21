@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { api, type User } from './lib/api';
+import { DirectoryStrip } from './DirectoryStrip';
 
 export function Brand() {
   return <a className="logo" href="/" aria-label="Claude Motion Video home"><img className="logo-mark" src="/brand-icon.png" alt="" aria-hidden="true" /><span className="logo-word">Claude Motion Video</span></a>;
@@ -35,7 +36,9 @@ export function FidelityHeader({user, onAuth, onLogout}: {user: User | null; onA
 export function FidelityFooter() {
   const scenes = [['launch','App launch video'],['ui-demo','Product walkthrough'],['game','Mobile game ad'],['ecommerce','Flash-sale ad'],['social','Social ad 9:16'],['poster','Poster come alive'],['logo','Logo reveal'],['data','Data story']];
   const resources = [['/studio','Studio'],['/examples','Examples'],['/effects','Effects'],['/opus-5-5-video-generator','Opus 5.5 video generator'],['/pricing','Pricing'],['/blogs','Blogs'],['/featured','Featured on'],['/contact','Contact']];
-  return <footer className="foot"><div className="wrap foot-top"><div className="foot-brand"><Brand /><p>The AI motion video editor you talk to.</p></div><nav className="foot-col" aria-label="Make"><p className="foot-title">Make</p>{scenes.map(([id,name]) => <a key={id} href="/studio" onClick={() => {try {sessionStorage.setItem('cmv.scene',id);} catch {/* storage may be unavailable */}}}>{name}</a>)}</nav><nav className="foot-col" aria-label="Resources"><p className="foot-title">Resources</p>{resources.map(([href,name]) => <a key={href} href={href}>{name}</a>)}</nav><nav className="foot-col" aria-label="Legal"><p className="foot-title">Legal</p><a href="/terms">Terms of Service</a><a href="/privacy">Privacy Policy</a><a href="/refunds">Refund Policy</a></nav></div><div className="wrap foot-bottom"><p>© 2026 Claude Motion Video · <a href="mailto:cuilinhao2015@gmail.com">cuilinhao2015@gmail.com</a></p></div></footer>;
+  return <footer className="foot"><div className="wrap foot-top"><div className="foot-brand"><Brand /><p>The AI motion video editor you talk to.</p></div><nav className="foot-col" aria-label="Make"><p className="foot-title">Make</p>{scenes.map(([id,name]) => <a key={id} href="/studio" onClick={() => {try {sessionStorage.setItem('cmv.scene',id);} catch {/* storage may be unavailable */}}}>{name}</a>)}</nav><nav className="foot-col" aria-label="Resources"><p className="foot-title">Resources</p>{resources.map(([href,name]) => <a key={href} href={href}>{name}</a>)}</nav><nav className="foot-col" aria-label="Legal"><p className="foot-title">Legal</p><a href="/terms">Terms of Service</a><a href="/privacy">Privacy Policy</a><a href="/refunds">Refund Policy</a></nav></div>
+    <DirectoryStrip />
+    <div className="wrap foot-bottom"><p>© 2026 Claude Motion Video · <a href="mailto:cuilinhao2015@gmail.com">cuilinhao2015@gmail.com</a></p></div></footer>;
 }
 
 export function FidelityLayout({user,onAuth,onLogout,children}: {user: User | null; onAuth: () => void; onLogout: () => void; children: ReactNode}) {

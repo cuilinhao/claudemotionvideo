@@ -6,6 +6,8 @@ import { toolPages } from './seo/tool-content.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
+const directoryLinks = JSON.parse(await readFile(path.join(root, 'shared/directory-links.json'), 'utf8'));
+const badges = new Set(directoryLinks.flatMap(link => link.badge ? [link.badge.src] : []));
 const astraPaths = new Set(JSON.parse(await readFile(path.join(root, 'shared/astra-posts.json'), 'utf8')).map(post => post.path));
 const expectedStaticRoutes = [
   ...astraPaths,
@@ -127,6 +129,9 @@ async function inspectHtml(file, route) {
     for (const attribute of ['src', 'poster', 'href', 'xlink:href', 'data-src']) {
       const ref = attrs.get(attribute);
       if (ref === undefined) continue;
+      // 只允许目录条中的官方徽章原址，未知域名、路径或其他资源类型仍按原规则审计。
+      if (tagName === 'img' && attribute === 'src' && attrs.get('class') === 'cmv-directory-badge'
+          && attrs.get('loading') === 'lazy' && attrs.get('referrerpolicy') === 'no-referrer' && badges.has(ref)) continue;
       // 只允许案例播放器和博客最新一期的封面使用 X 的指定媒体路径。
       const player = astraPaths.has(route) && tagName === 'video';
       const cover = route === '/blogs' && tagName === 'img' && attrs.get('class') === 'astra-cover';

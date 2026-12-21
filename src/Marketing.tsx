@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { DirectoryStrip } from "./DirectoryStrip";
 import { Link, NavLink, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowDown,
@@ -112,6 +113,7 @@ function Footer() {
           <Link to="/refund">Refunds</Link>
         </div>
       </div>
+      <DirectoryStrip />
       <div className="footer-bottom">
         <span>© 2026 Claude Motion Video</span>
         <span>Made with Claude</span>

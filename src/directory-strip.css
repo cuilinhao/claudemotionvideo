@@ -1,0 +1,57 @@
+/* 与页脚导航对齐。横向滚动限在条内，控件放左边，避开右下角的客服按钮。 */
+.cmv-directories {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 24px;
+  color: var(--ink);
+  font: 600 14px/1.2 var(--display);
+}
+.cmv-directories button {
+  flex: 0 0 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--line-2);
+  color: inherit;
+  background: var(--bg);
+  cursor: pointer;
+}
+.cmv-directories button svg { display: block; margin: auto; }
+.cmv-directories button:not([data-paused]) path:last-child,
+.cmv-directories button[data-paused] path:first-child,
+.cmv-directory-badge:not([hidden]) + span,
+.cmv-directories [hidden] { display: none; }
+.cmv-directory-track {
+  min-width: 0;
+  display: flex;
+  gap: 12px;
+  padding: 4px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-2) transparent;
+}
+.cmv-directory-track a {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  flex: 0 0 min(198px, 100%);
+  height: 60px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: white;
+  color: inherit;
+  text-decoration: none;
+}
+.cmv-directory-track .cmv-directory-badge {
+  width: 100%;
+  height: 54px;
+  object-fit: contain;
+}
+.cmv-directories :is(a, button):hover { border-color: var(--coral-2); }
+.cmv-directories :is(a, button):focus-visible { outline: 2px solid var(--coral-2); outline-offset: 2px; }
+@media (max-width: 600px) {
+  .cmv-directories { gap: 8px; }
+  .cmv-directory-track { gap: 8px; }
+}

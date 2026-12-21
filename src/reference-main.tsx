@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { createPortal } from 'react-dom';
 import { AuthModal } from './AuthModal';
 import { AccountMenu, SupportChat } from './FidelityChrome';
+import { mountDirectoryStrip } from './DirectoryStrip';
 import { api, type User } from './lib/api';
 import type { AuthMode, Plan } from './lib/ui-types';
 import { initPvuv, trackPageView } from './lib/analytics';
@@ -154,4 +155,5 @@ function ReferenceApp() {
     {notice && <div className="cmv-notice" role="status">{notice}</div>}
   </>;
 }
+mountDirectoryStrip(document.querySelector('footer .cmv-directories'));
 const mount = document.createElement('div');mount.id='cmv-reference-app';document.body.append(mount);createRoot(mount).render(<ReferenceApp/>);

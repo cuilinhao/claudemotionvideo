@@ -1,0 +1,45 @@
+[
+  {
+    "name": "ShowMeBest.ai",
+    "href": "https://showmebest.ai/",
+    "rel": "nofollow noopener noreferrer"
+  },
+  {
+    "name": "aat.ee",
+    "href": "https://www.aat.ee/?ref=badge",
+    "title": "Featured on aat.ee",
+    "rel": "noopener",
+    "badge": { "src": "https://www.aat.ee/images/badges/featured-badge-light.svg", "width": 200, "height": 54 }
+  },
+  {
+    "name": "MakeItLast",
+    "href": "https://www.makeitla.st/",
+    "title": "Featured on MakeItLast",
+    "rel": "noopener",
+    "badge": { "src": "https://www.makeitla.st/badge/makeitlast-badge-dark.svg?v=3", "width": 252, "height": 76 }
+  },
+  {
+    "name": "AI Tool Scoop",
+    "href": "https://aitoolscoop.com",
+    "rel": "dofollow noopener noreferrer"
+  },
+  {
+    "name": "TopAIToolsReview",
+    "href": "https://topaitoolsreview.com",
+    "rel": "noopener noreferrer"
+  },
+  {
+    "name": "MossAI",
+    "href": "https://mossai.org",
+    "title": "Featured on MossAI",
+    "rel": "noopener noreferrer",
+    "badge": { "src": "https://mossai.org/badge/featured.svg", "width": 140, "height": 54 }
+  },
+  {
+    "name": "Dofollow.Tools",
+    "href": "https://dofollow.tools",
+    "title": "Featured on Dofollow.Tools",
+    "rel": "noopener noreferrer",
+    "badge": { "src": "https://dofollow.tools/badge/badge_transparent.svg", "width": 180, "height": 54 }
+  }
+]

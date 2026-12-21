@@ -1,5 +1,8 @@
 import { copyFile, mkdir, readFile, readdir, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { DirectoryStrip } from '../src/DirectoryStrip.ts';
 import { transformHome } from './seo/home.mjs';
 import { toolPages } from './seo/tool-content.mjs';
 import { renderToolPage } from './seo/pages.mjs';
@@ -52,8 +55,13 @@ function extractAppTags(html) {
   return { script, styles };
 }
 
+// 在公共页脚内生成可直接抓取的链接，博客正文也包含 footer，不能按标签替换。
+const directories = renderToStaticMarkup(createElement(DirectoryStrip));
+const footerStart = '<div class="wrap foot-bottom">';
 function injectAppTags(html, tags) {
   if (html.includes('data-cmv-app-bundle')) return html;
+  if (html.split(footerStart).length !== 2) throw new Error('Expected one site footer per public page.');
+  html = html.replace(footerStart, () => directories + footerStart);
   const bundle = `${tags.styles.join('\n')}\n${tags.script.replace('<script ', '<script data-cmv-app-bundle ')}\n`;
   if (!/<\/head>/i.test(html)) throw new Error('Static page is missing </head>.');
   return html.replace(/<\/head>/i, `${bundle}</head>`);
