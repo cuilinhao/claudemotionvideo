@@ -1,0 +1,83 @@
+{
+  "date": "2026-12-21",
+  "edition": "nightly",
+  "title": "5 GPT-6.3 Astra video prompts for a sense of place",
+  "description": "Watch a train reveal the sea, drive through a forest and tour a house in portrait. Five creators show how camera position changes the way a place feels.",
+  "intro": "How much direction does a camera need? One creator specified the road, the railway and even the direction of the setting sun. Another gave Hangzhou a single sentence. These five clips include two demos of interactive scenes and three films, each paired with the instructions behind it.",
+  "closing": "Try the forest drive twice. Keep the road, speed and sunset identical. For the second take, move the camera onto the hood so the steering wheel disappears. Play the two clips side by side. Which ride feels faster?",
+  "cases": [
+    {
+      "author": "norio",
+      "post": "2132485780388073814",
+      "published": "2026-12-14",
+      "likes": 1963,
+      "duration": 20,
+      "src": "https://video.twimg.com/amplify_video/2132484983600414721/vid/avc1/1280x720/LujO_URcNS56Es-8.mp4?tag=29",
+      "poster": "https://pbs.twimg.com/amplify_video_thumb/2132484983600414721/img/9GVjvLpqvbUAj5ll.jpg",
+      "title": "Wait for the train to clear the bay",
+      "alt": "Long shadows stretch uphill from a rail crossing above the water in Kamakura at sunset",
+      "note": "At seven seconds the last car slides past the crossing signal. A strip of sunlight on the water fills the gap it leaves behind. Norio gave the train a track, the sun a direction and the viewer a place to stand. The clip shows a walk through the resulting Three.js scene.",
+      "label": "Condensed translation from Japanese",
+      "prompt": "Use the reference photo to build a walkable Three.js scene near Kamakurakōkōmae Station. Look downhill across the Enoden tracks and Route 134 toward Sagami Bay and Enoshima. Run a green and cream train past the flashing red signals. Let the low western sun glitter on the water and cast long shadows uphill. Use a wide lens at eye level with a slight walking bounce. Check the view from the hill, the crossing and the shore in a browser."
+    },
+    {
+      "author": "dkundel",
+      "post": "2131537806073684464",
+      "published": "2026-12-11",
+      "likes": 1469,
+      "duration": 40,
+      "src": "https://video.twimg.com/amplify_video/2131537682861879296/vid/avc1/1718x720/ks-tdwPeQQM_5Tn4.mp4?tag=29",
+      "poster": "https://pbs.twimg.com/amplify_video_thumb/2131537682861879296/img/BXnfhK8tswbDWYcF.jpg",
+      "title": "Keep the steering wheel in frame",
+      "alt": "A forest road at sunset seen through the windshield above a dark steering wheel",
+      "note": "Watch the left edge of the windshield at 15 seconds. Tree trunks flick past while the distant ridge barely moves. The dashboard stays put. Those three speeds tell you how fast the car is going, even if you never look at the speedometer.",
+      "label": "Condensed from the original prompt",
+      "prompt": "Render a 40-second drive through open woodland from the driver’s seat. Put the setting sun low on the left. Aim for a photorealistic cinematic shot with reflections and the flare of an anamorphic lens. Write a custom GPU renderer in C++ or Rust and spend six hours refining the result."
+    },
+    {
+      "author": "venturetwins",
+      "post": "2131605814012154240",
+      "published": "2026-12-12",
+      "likes": 2421,
+      "duration": 80,
+      "src": "https://video.twimg.com/amplify_video/2131605771993718784/vid/avc1/540x960/6uqmavrdQiMeJyVl.mp4?tag=29",
+      "poster": "https://pbs.twimg.com/amplify_video_thumb/2131605771993718784/img/gHEnhysn52Gsgl5X.jpg",
+      "promptPost": "2131638049901822442",
+      "title": "Use a floor plan to direct a house tour",
+      "alt": "A narrow sunlit hallway with a console table and a pair of ceiling lights",
+      "note": "At 52 seconds you can see through two doorways to a plant in the next room. In a tall frame, that small glimpse tells you where the tour can go next. The creator shared three rounds of instructions, saving the vertical format and the agent’s voice for the last pass.",
+      "label": "Three prompts condensed into one sequence",
+      "prompt": "First, build a photorealistic 3D tour of the home using the photos and floor plan in this Zillow listing. Next, revisit the textures wherever the rooms still look computer-generated. Finally, record a vertical 9:16 walkthrough and narrate it as the real estate agent showing the home."
+    },
+    {
+      "author": "diegocabezas01",
+      "post": "2132823489136427135",
+      "published": "2026-12-15",
+      "likes": 532,
+      "duration": 32.5,
+      "src": "https://video.twimg.com/amplify_video/2132266806765068288/vid/avc1/1280x720/jfQXkYZs89uaOJru.mp4?tag=29",
+      "poster": "https://pbs.twimg.com/amplify_video_thumb/2132266806765068288/img/Q-FSNptyXot48abi.jpg",
+      "promptPost": "2132823490025636342",
+      "title": "Compare five views of the same mountain",
+      "alt": "Five side-by-side renders of the granite carvings at Mount Rushmore",
+      "note": "Pause at 29 seconds and compare the shadows under the brows across the five panels. The carving changes shape even though the brief stayed the same. The author changed the rendering software in each run and made this comparison video from the interactive scenes.",
+      "label": "Condensed interactive scene prompt · replace [STACK] with a renderer",
+      "prompt": "Build an interactive Mount Rushmore in [STACK] entirely in code. Start at a three-quarter angle with pines in front and low sunlight across the granite. Model the whole mountain so I can circle behind it, zoom in to inspect tool marks and pull back to the forest. Test a full orbit and both zoom extremes. Deliver the runnable scene, source files and launch instructions."
+    },
+    {
+      "author": "leonyann777",
+      "post": "2131636809595850906",
+      "published": "2026-12-12",
+      "likes": 1007,
+      "duration": 110,
+      "src": "https://video.twimg.com/amplify_video/2131635122382536704/vid/avc1/1280x720/RNZ_lAv6Xr_dGE-R.mp4?tag=29",
+      "poster": "https://pbs.twimg.com/amplify_video_thumb/2131635122382536704/img/qk6MHGxWsk3lDVEm.jpg",
+      "title": "Give Hangzhou a one-line brief",
+      "alt": "A pagoda on a wooded hill across a still lake at dusk",
+      "note": "The whole request translates to “Make a beautiful promotional film for Hangzhou with a refined feel.” Compare the little boat on the lake at nine seconds with the wooden shuttle on the loom at 41 seconds. Both sit on a field of fine horizontal lines. You can spot the same composition at two very different scales.",
+      "label": "Original prompt in Chinese",
+      "lang": "zh-CN",
+      "prompt": "做一支高级感强且唯美的杭州市宣传片视频"
+    }
+  ]
+}
