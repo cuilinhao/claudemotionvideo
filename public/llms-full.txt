@@ -10,7 +10,7 @@ Animate text and titles with AI
 
 Text animation generator
 
-From a screenshot or a sentence, made by Claude Opus 5.5 . Describe an edit by chat and review the new version. Unlike most AI motion graphics tools, every frame is code.
+Start with a screenshot or a sentence. Choose Claude Opus 5.5 or GPT-6.3 Astra. Describe an edit by chat and review the new version. Unlike most AI motion graphics tools, every frame is code.
 
 Try it in the Studio Browse examples Claude Opus 5.5
 
@@ -44,7 +44,7 @@ Text, UI and logos come straight from your image and move as it is. AI video mod
 
 Every frame is code
 
-Claude Opus 5.5 writes the motion graphics frame by frame: exact timing, text and colours, rendered to a sharp 1080p MP4.
+Your selected model writes the motion graphics frame by frame: exact timing, text and colours, rendered to a sharp 1080p MP4.
 
 03 · How it works
 
@@ -56,7 +56,7 @@ Drop in an app screenshot, game screen, product photo or poster and use it as a 
 
 02 Watch it get made
 
-Claude returns a storyboard and animation code, which your browser previews and exports as an MP4. Generation time varies with the request and image inputs.
+Your selected model returns a storyboard and animation code, which your browser previews and exports as an MP4. Generation time varies with the request and image inputs.
 
 03 Change any part, then export
 
@@ -120,7 +120,7 @@ cut between scenes with a fast skewed full-screen colour wipe Copy
 
 Motion graphics examples
 
-Real motion graphics people made with Claude Opus 5.5, the model Claude Motion Video runs on. Click one to watch it, read its prompt, and make your own version.
+Real motion graphics people made with Claude Opus 5.5, the default model in Studio. Click one to watch it, read its prompt, and make your own version.
 
 Browse all 470+ examples
 
@@ -130,7 +130,7 @@ Why your text and UI stay sharp
 
 AI video models paint every frame as pixels, so they redraw your interface, blur small text and give you a new random take each time you ask for a change. That's fine for live-action scenes, and wrong for a product video.
 
-Code-based animation works the other way. In Claude Motion Video, Claude Opus 5.5 writes code that animates your uploaded image and renders typography and shapes frame by frame. Your image remains available as a visual reference, and chat edits create a new version that you can review.
+Code-based animation works the other way. In Claude Motion Video, your selected model writes code that animates your uploaded image and renders typography and shapes frame by frame. Your image remains available as a visual reference, and chat edits create a new version that you can review.
 
 Curious how that works? Read about the Opus 5.5 video generator , or just try the example in the Studio .
 
@@ -298,7 +298,7 @@ A motion graphics generator you can edit precisely. Turn a screenshot, a product
 
 ### Can I turn my own screenshot into motion graphics?
 
-Yes. Add a screenshot, game screen, product photo or poster and say what should move: spin the wheel, pop the reward, draw the chart, sweep a shine across the bottle. Claude uses the uploaded image as visual input when writing animation code. The product does not automatically isolate people or objects into separate layers. If a generation is marked failed before a video is saved, its credits are returned automatically. You can use up to four images in one video; the first adds 60 credits and each more 20.
+Yes. Add a screenshot, game screen, product photo or poster and say what should move: spin the wheel, pop the reward, draw the chart, sweep a shine across the bottle. The selected model uses the uploaded image as visual input when writing animation code. The product does not automatically isolate people or objects into separate layers. If a generation is marked failed before a video is saved, its credits are returned automatically. You can use up to four images in one video; the first adds 60 credits and each more 20.
 
 ### How do I change just one part?
 
@@ -314,7 +314,7 @@ App launch videos, product walkthroughs, mobile game ads, flash-sale ads, logo r
 
 ### Which AI makes the motion graphics?
 
-Claude Opus 5.5 plans and writes every video. See how it works on our Opus 5.5 video generator page.
+Choose Claude Opus 5.5 or GPT-6.3 Astra in Studio. You can switch models for an edit and compare the saved versions. See how it works on our Opus 5.5 video generator page.
 
 ### Can I use the motion graphics commercially?
 
