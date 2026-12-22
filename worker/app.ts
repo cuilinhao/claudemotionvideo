@@ -5,7 +5,7 @@ import { bodyLimit } from 'hono/body-limit';
 import { z } from 'zod';
 import { allowedOrigin, createSession, digest, getSessionUser, hashPassword, rateLimit, SESSION_AGE, SESSION_COOKIE, verifyPassword } from './auth';
 import { ApiError } from './errors';
-import { createJob, jobInputSchema, publicJob } from './jobs';
+import { createJob, jobInputSchema, modelForVersion, publicJob } from './jobs';
 import { billingEnabled, creditPackEnabled, singleVideoEnabled, createBillingPortal, createCheckout, createCreditPackCheckout, createSingleVideoCheckout, processStripeEvent, verifyStripeEvent } from './billing';
 import { requestPasswordReset, resetPassword } from './password-reset';
 import { consumeMagicLink, magicLinkInput, requestMagicLink } from './magic-link';
@@ -152,7 +152,7 @@ app.get('/api/projects/:id', async c => {
     c.env.DB.prepare('SELECT * FROM versions WHERE project_id=? AND user_id=? ORDER BY created_at DESC LIMIT 100').bind(project.id, userId).all<VersionRow>(),
     c.env.DB.prepare('SELECT * FROM jobs WHERE project_id=? AND user_id=? ORDER BY created_at DESC LIMIT 30').bind(project.id, userId).all<JobRow>(),
   ]);
-  return c.json({ project: publicProject(project), versions: versions.results.map(v => ({ id: v.id, model: v.model, html: v.html, storyboard: v.storyboard, prompt: v.prompt, createdAt: v.created_at, assetIds: JSON.parse(v.asset_ids) as string[] })), jobs: jobs.results.map(publicJob) });
+  return c.json({ project: publicProject(project), versions: versions.results.map(v => ({ id: v.id, model: modelForVersion(v.id), html: v.html, storyboard: v.storyboard, prompt: v.prompt, createdAt: v.created_at, assetIds: JSON.parse(v.asset_ids) as string[] })), jobs: jobs.results.map(publicJob) });
 });
 app.patch('/api/projects/:id', bodyLimit({ maxSize: 4096, onError: c => c.json({ error: 'Request too large.' }, 413) }), async c => {
   const parsed = z.object({ title: z.string().trim().min(1).max(120) }).strict().safeParse(await c.req.json().catch(() => null));

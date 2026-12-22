@@ -73,13 +73,13 @@ npx wrangler d1 execute claudemotionvideo-db --remote --file=migrations/0011_cre
 
 此迁移保留历史余额与流水，新增购买积分余额/来源，并替换余额触发器。只执行一次；执行前用 `PRAGMA table_info(users)` 确认尚无 `purchased_credits`。不要在已初始化最新版 schema 的空库重复执行。
 
-### 工作台模型选择的升级顺序
-
-1. 已有 0011 的数据库先备份并检查 `PRAGMA table_info(jobs)` 和 `PRAGMA table_info(versions)`。两表均无 `model` 时，在副本演练 [0012_animation_models.sql](migrations/0012_animation_models.sql) 后再迁移目标库。两列都已存在时跳过。只有一列存在时先核实迁移状态。
-2. 确认项目的 APIMart key 允许调用两个模型。旧记录默认为 `claude-opus-5-5`。先迁移再发布新版 Worker、Workflow 和工作台。回滚可保留新增列，先确认在途任务已结束。
-3. `npm test` 使用本地模拟的模型响应，不消耗 APIMart 额度。真实调用需单独核实模型权限、返回格式及账单。
-
 `--remote` 会写入真实 D1；仅在目标数据库和执行窗口确认后使用。D1 binding 名称为 `DB`，R2 binding 为 `BUCKET`，Workflow binding 为 `GENERATION`，详见 `wrangler.jsonc`。
+
+### 工作台模型选择
+
+已有 0011 的数据库无需迁移。创建 Astra 任务时预留 `version_g63_<摘要>`，历史版本和 Claude 任务沿用原 ID 格式。前缀与模型的对应关系永久保留。任务成功后 API 才返回 `versionId`，客户端只使用 API 的 `model` 字段识别模型。任务号、幂等键和计费流水沿用原规则。
+
+发布前确认项目的 APIMart 密钥允许调用两种模型。Worker、Workflow 和工作台一起发布。如需回滚到只支持 Claude 的版本，先确保没有排队或执行中的 Astra 任务。`npm test` 使用模拟响应，真实调用与费用须单独验证。
 
 ## 配置密钥
 

@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { app } from '../worker/app';
 import { createSession, digest } from '../worker/auth';
@@ -60,19 +59,45 @@ describe('animation model selection', () => {
     expect(result).toMatchObject({ model: astra, paymentType: 'credits', cost: 80 });
     expect(await (await post({ model: astra })).json()).toEqual(result);
     expect((await post({ model: claude })).status).toBe(409);
-    expect(await (await request('/api/jobs/' + result.jobId)).json()).toMatchObject({ model: astra, status: 'queued' });
+    const pending = await (await request('/api/jobs/' + result.jobId)).json();
+    expect(pending).toMatchObject({ model: astra, status: 'queued' });
+    expect(pending).not.toHaveProperty('versionId');
     expect(dispatch).toHaveBeenCalledTimes(1);
     expect(await balance()).toBe(120);
   });
 
   it('dispatches and charges only one of two simultaneous model choices for the same key', async () => {
-    const { post, dispatch, balance, db } = await setup();
+    const { post, dispatch, balance, request } = await setup();
     const responses = await Promise.all([post({ model: claude }), post({ model: astra })]);
     expect(responses.map(response => response.status).sort()).toEqual([202, 409]);
     const winner = await responses.find(response => response.status === 202)!.json();
-    expect(await db.prepare('SELECT model FROM jobs').first('model')).toBe(winner.model);
+    expect(await (await request('/api/jobs/' + winner.jobId)).json()).toMatchObject({ model: winner.model });
     expect(dispatch).toHaveBeenCalledTimes(1);
     expect(await balance()).toBe(120);
+  });
+
+  it('reserves only the output ID for GPT without changing job IDs, request hashes or accounting keys', async () => {
+    const { env, db, post, request } = await setup();
+    const job = await (await post({ model: astra })).json();
+    const hash = await digest(JSON.stringify({ ...legacy, model: astra }));
+    const suffix = (await digest('alice:' + legacy.idempotencyKey)).slice(0, 48);
+    const versionId = 'version_g63_' + suffix;
+    expect(job).toMatchObject({ jobId: 'job_' + suffix, projectId: 'project_' + suffix });
+    expect(job).not.toHaveProperty('versionId');
+    expect(await db.prepare('SELECT version_id,request_hash FROM jobs').first()).toEqual({ version_id: versionId, request_hash: hash });
+    expect(await db.prepare('SELECT job_id,request_hash FROM generation_payments').first()).toEqual({ job_id: job.jobId, request_hash: hash });
+    expect(await db.prepare('SELECT external_key FROM credit_ledger WHERE amount<0').first('external_key')).toBe('job:' + job.jobId);
+    const view = async () => (await request('/api/jobs/' + job.jobId)).json();
+    let running;
+    await executeGeneration(env, step, job.jobId, async () => {
+      running = await view();
+      return { html: 'anim', storyboard: '[]', usage: {} };
+    });
+    expect(running).toMatchObject({ status: 'running', model: astra });
+    expect(running).not.toHaveProperty('versionId');
+    expect(await view()).toMatchObject({ model: astra, status: 'completed', versionId });
+    expect(await db.prepare('SELECT latest_version_id FROM projects').first('latest_version_id')).toBe(versionId);
+    expect(await db.prepare('SELECT id FROM versions').first('id')).toBe(versionId);
   });
 
   it('keeps reference images and the existing image charge when switching from Claude to GPT', async () => {
@@ -122,7 +147,7 @@ describe('animation model selection', () => {
   });
 
   it.each(['credits', 'single_video'])('refunds a failed GPT request once to its original %s balance', async paymentType => {
-    const { db, env, post, balance } = await setup();
+    const { db, env, post, balance, request } = await setup();
     const single = paymentType === 'single_video';
     if (single) await db.prepare("INSERT INTO single_video_ledger(id,user_id,amount,reason,external_key,created_at) VALUES ('one','alice',1,'test','grant','now')").run();
     const job = await (await post({ model: astra })).json();
@@ -131,22 +156,32 @@ describe('animation model selection', () => {
     expect(await executeGeneration(env, step, job.jobId, fail)).toEqual({ failed: true });
     expect(await executeGeneration(env, step, job.jobId, fail)).toEqual({ skipped: true });
     expect(fail).toHaveBeenCalledTimes(1);
+    const jobStatus = await (await request('/api/jobs/' + job.jobId)).json();
+    expect(jobStatus).toMatchObject({ model: astra, status: 'failed' });
+    expect(jobStatus).not.toHaveProperty('versionId');
+    const project = await (await request('/api/projects/' + job.projectId)).json();
+    expect(project.jobs[0]).not.toHaveProperty('versionId');
+    expect(project.project).not.toHaveProperty('latestVersionId');
     expect(await balance()).toBe(200);
     if (single) expect(await db.prepare("SELECT balance FROM single_video_balances WHERE user_id='alice'").first('balance')).toBe(1);
     expect(await db.prepare('SELECT COUNT(*) AS n FROM versions').first('n')).toBe(0);
   });
 
-  it('migrates existing rows without changing the old request hash, payment or export', async () => {
+  it('runs on the old schema and keeps legacy requests and exports stable after the default changes', async () => {
     const { sqlite, db, post, env, request, balance, dispatch } = await setup();
+    for (const table of ['jobs', 'versions']) {
+      expect(sqlite.prepare(`PRAGMA table_info(${table})`).all().map(c => c.name)).not.toContain('model');
+    }
     const job = await (await post({})).json();
     expect(job.model).toBe(claude);
-    await executeGeneration(env, step, job.jobId, async () => ({ html: 'old HTML', storyboard: '[]', usage: {} }));
-    sqlite.exec(`ALTER TABLE jobs DROP COLUMN model;
-      ALTER TABLE versions DROP COLUMN model;
-      UPDATE versions SET mp4_key='old.mp4';`);
-    expect(await db.prepare('SELECT request_hash FROM jobs').first('request_hash')).toBe(await digest(JSON.stringify(legacy)));
-    sqlite.exec(readFileSync(new URL('../migrations/0012_animation_models.sql', import.meta.url), 'utf8'));
+    expect(await db.prepare('SELECT version_id FROM jobs').first('version_id')).toBeNull();
     env.APIMART_MODEL = astra;
+    const generate = vi.fn(async () => ({ html: 'old HTML', storyboard: '[]', usage: {} }));
+    const { versionId } = await executeGeneration(env, step, job.jobId, generate);
+    expect(generate).toHaveBeenCalledWith(env, expect.objectContaining({ model: claude }));
+    expect(versionId).toBe('version_' + job.jobId.slice(4));
+    sqlite.exec("UPDATE versions SET mp4_key='old.mp4'");
+    expect(await db.prepare('SELECT request_hash FROM jobs').first('request_hash')).toBe(await digest(JSON.stringify(legacy)));
     expect(await (await post({})).json()).toEqual(job);
     const project = await (await request('/api/projects/' + job.projectId)).json();
     expect(project.jobs[0]).toMatchObject({ model: claude, status: 'completed' });
@@ -154,5 +189,7 @@ describe('animation model selection', () => {
     expect(await db.prepare('SELECT mp4_key FROM versions').first('mp4_key')).toBe('old.mp4');
     expect(dispatch).toHaveBeenCalledTimes(1);
     expect(await balance()).toBe(120);
+    const edit = await (await post({ projectId: job.projectId, versionId, idempotencyKey: 'legacy-edit' })).json();
+    expect(edit).toMatchObject({ model: claude, cost: 20 });
   });
 });

@@ -1,8 +1,7 @@
 import type { WorkflowStep } from 'cloudflare:workers';
-import { DEFAULT_MODEL } from '../shared/models';
 import { generateAnimation } from './ai';
 import { refundJob } from './credits';
-import { completeJob } from './jobs';
+import { completeJob, modelForVersion } from './jobs';
 import type { AssetRow, Env, JobRow, VersionRow } from './types';
 
 function toBase64(bytes: Uint8Array) {
@@ -37,8 +36,7 @@ export async function executeGeneration(env: Env, step: Pick<WorkflowStep, 'do'>
         if (!previous) throw new Error('Previous version unavailable');
       }
       const output = await generate(env, {
-        // 发布前已完成上一工作流步骤的任务可能仍持有未带模型的旧快照。
-        model: job.model ?? DEFAULT_MODEL,
+        model: modelForVersion(job.version_id),
         prompt: job.prompt, aspect: job.aspect, duration: job.duration, assets,
         ...(previous ? { previousHtml: previous.html } : {}), ...(job.selected_shot ? { selectedShot: job.selected_shot } : {}),
       });

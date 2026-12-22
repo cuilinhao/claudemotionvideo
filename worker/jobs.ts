@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { DEFAULT_MODEL, MODEL_IDS, isAnimationModel } from '../shared/models';
+import { DEFAULT_MODEL, MODEL_IDS, isAnimationModel, type AnimationModel } from '../shared/models';
 import { digest } from './auth';
 import { generationCost, refundJob } from './credits';
 import { ApiError } from './errors';
@@ -15,11 +15,32 @@ export const jobInputSchema = z.object({
   model: z.enum(MODEL_IDS).optional(),
 });
 export type JobInput = z.infer<typeof jobInputSchema>;
-export const publicJob = (job: JobRow) => ({ id: job.id, projectId: job.project_id, model: job.model, status: job.status, progress: job.progress, ...(job.error ? { error: job.error } : {}), ...(job.version_id ? { versionId: job.version_id } : {}) });
+
+// 旧版本是 version_ 加十六进制摘要。新模型使用独立且永久固定的前缀，
+// 在原有 version_id 字段预留输出 ID，不改变任务 ID、支付流水或请求摘要。
+const ASTRA_VERSION_PREFIX = 'version_g63_';
+export function modelForVersion(versionId: string | null): AnimationModel {
+  return versionId?.startsWith(ASTRA_VERSION_PREFIX) ? 'gpt-6.3-astra' : 'claude-opus-5-5';
+}
+
+function reserveVersionId(jobId: string, model: AnimationModel): string | null {
+  switch (model) {
+    case 'gpt-6.3-astra': return ASTRA_VERSION_PREFIX + jobId.slice(4);
+    // Claude 旧任务在生成成功前没有版本 ID，包括已排队的历史任务。
+    case 'claude-opus-5-5': return null;
+  }
+}
+
+export const publicJob = (job: JobRow) => ({
+  id: job.id, projectId: job.project_id, model: modelForVersion(job.version_id),
+  status: job.status, progress: job.progress, ...(job.error ? { error: job.error } : {}),
+  // 预留 ID 不能作为成片返回，失败时只用于识别原请求的模型。
+  ...(job.status === 'completed' && job.version_id ? { versionId: job.version_id } : {}),
+});
 
 async function chargeResult(db: D1Database, job: JobRow) {
   const payment = await db.prepare('SELECT payment_type,charged_cost FROM generation_payments WHERE job_id=?').bind(job.id).first<{ payment_type: 'single_video' | 'credits'; charged_cost: number }>();
-  return { jobId: job.id, projectId: job.project_id, model: job.model, cost: payment?.charged_cost ?? job.cost, paymentType: payment?.payment_type ?? 'credits' as const };
+  return { jobId: job.id, projectId: job.project_id, model: modelForVersion(job.version_id), cost: payment?.charged_cost ?? job.cost, paymentType: payment?.payment_type ?? 'credits' as const };
 }
 
 export async function createJob(env: Env, user: UserRow, input: JobInput) {
@@ -49,7 +70,7 @@ export async function createJob(env: Env, user: UserRow, input: JobInput) {
     if (!await env.DB.prepare('SELECT id FROM assets WHERE id=? AND user_id=?').bind(id, user.id).first()) throw new ApiError(404, 'Image not found.');
   }
   // 改稿默认沿用选中版本的模型。扣款时就固定本次选择，排队期间配置变化不影响任务。
-  const model = input.model ?? previous?.model ?? env.APIMART_MODEL ?? DEFAULT_MODEL;
+  const model = input.model ?? (previous ? modelForVersion(previous.id) : env.APIMART_MODEL ?? DEFAULT_MODEL);
   if (!env.APIMART_API_KEY || !isAnimationModel(model)) throw new ApiError(503, 'AI generation is being configured. Please try again later.', 'AI_UNAVAILABLE');
   const previousAssets: string[] = previous ? JSON.parse(previous.asset_ids) : [];
   const cost = generationCost({ duration: input.duration, assetCount: input.assetIds.length, edit: !!previous, newAssetCount: input.assetIds.filter(id => !previousAssets.includes(id)).length });
@@ -75,9 +96,9 @@ export async function createJob(env: Env, user: UserRow, input: JobInput) {
         .bind(crypto.randomUUID(), previous ? 'Animation edit' : 'Animation generation', `job:${id}`, now, id),
       // Keep the nominal legacy credit cost for compatibility with deployed
       // jobs CHECK(cost>0). generation_payments is the charged-cost authority.
-      env.DB.prepare(`INSERT INTO jobs (id,user_id,project_id,prompt,aspect,duration,asset_ids,previous_version_id,selected_shot,cost,status,idempotency_key,request_hash,created_at,updated_at,model)
+      env.DB.prepare(`INSERT INTO jobs (id,user_id,project_id,prompt,aspect,duration,asset_ids,previous_version_id,selected_shot,cost,status,idempotency_key,request_hash,created_at,updated_at,version_id)
         VALUES (?,?,?,?,?,?,?,?,?,?,'queued',?,?,?,?,?) ON CONFLICT(user_id,idempotency_key) DO NOTHING`)
-        .bind(id, user.id, projectId, input.prompt, input.aspect, input.duration, JSON.stringify(input.assetIds), previous?.id ?? null, input.selectedShot ?? null, cost, input.idempotencyKey, requestHash, now, now, model),
+        .bind(id, user.id, projectId, input.prompt, input.aspect, input.duration, JSON.stringify(input.assetIds), previous?.id ?? null, input.selectedShot ?? null, cost, input.idempotencyKey, requestHash, now, now, reserveVersionId(id, model)),
     ]);
   } catch (error) {
     if (String(error).includes('INSUFFICIENT_CREDITS')) throw new ApiError(402, previous ? `This edit needs ${cost} credits. Buy a credit pack or choose a subscription to continue.` : `Buy one video for $5, buy a credit pack, or choose a subscription to cover ${cost} credits.`, 'INSUFFICIENT_CREDITS');
@@ -104,11 +125,11 @@ export async function createJob(env: Env, user: UserRow, input: JobInput) {
 }
 
 export async function completeJob(db: D1Database, job: JobRow, result: { html: string; storyboard: string }) {
-  const versionId = `version_${job.id.slice(4)}`;
+  const versionId = job.version_id ?? `version_${job.id.slice(4)}`;
   const now = new Date().toISOString();
   await db.batch([
-    db.prepare(`INSERT INTO versions (id,project_id,user_id,html,storyboard,prompt,asset_ids,created_at,model)
-      SELECT ?,project_id,user_id,?,?,prompt,asset_ids,?,model FROM jobs WHERE id=? AND status='running'
+    db.prepare(`INSERT INTO versions (id,project_id,user_id,html,storyboard,prompt,asset_ids,created_at)
+      SELECT ?,project_id,user_id,?,?,prompt,asset_ids,? FROM jobs WHERE id=? AND status='running'
       ON CONFLICT(id) DO NOTHING`).bind(versionId, result.html, result.storyboard, now, job.id),
     db.prepare("UPDATE jobs SET status='completed',progress='Ready to preview and export',version_id=?,updated_at=? WHERE id=? AND status='running'")
       .bind(versionId, now, job.id),

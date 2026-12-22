@@ -259,7 +259,8 @@ export async function generateAnimation(
   const timeout = setTimeout(() => controller.abort(), PROVIDER_TIMEOUT);
   try {
     const response = await fetch(request.url, {
-      method: 'POST', signal: controller.signal, redirect: 'error',
+      // 兼容当前 Worker 的运行日期。手动拒绝重定向，避免将密钥发送到其他地址。
+      method: 'POST', signal: controller.signal, redirect: 'manual',
       headers: request.headers, body: JSON.stringify(request.body),
     });
     if (!response.ok) {
