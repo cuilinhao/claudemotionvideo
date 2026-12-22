@@ -1,3 +1,5 @@
+import type { AnimationModel } from '../shared/models';
+
 export interface Env {
   DB: D1Database;
   BUCKET: R2Bucket;
@@ -34,6 +36,7 @@ export interface ProjectRow {
   latest_version_id: string | null; created_at: string; updated_at: string;
 }
 export interface VersionRow {
+  model: AnimationModel;
   id: string; project_id: string; user_id: string; html: string; storyboard: string;
   prompt: string; asset_ids: string; mp4_key: string | null; created_at: string;
 }
@@ -41,6 +44,7 @@ export interface AssetRow {
   id: string; user_id: string; name: string; media_type: string; size: number; r2_key: string; created_at: string;
 }
 export interface JobRow {
+  model: AnimationModel;
   id: string; user_id: string; project_id: string; prompt: string; aspect: string; duration: number;
   asset_ids: string; previous_version_id: string | null; selected_shot: string | null; cost: number;
   status: 'queued' | 'running' | 'completed' | 'failed'; progress: string; error: string | null;

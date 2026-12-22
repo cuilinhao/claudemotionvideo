@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
-import { ArrowLeft, ArrowRight, ArrowUp, Check, ChevronDown, Code2, Download, Film, ImagePlus, LoaderCircle, LogOut, Music2, PanelLeftClose, PanelLeftOpen, Pause, Play, Plus, Settings2, Sparkles, Trash2, UserRound, X, Zap } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUp, Check, ChevronDown, Code2, Download, Film, ImagePlus, LoaderCircle, LogOut, MessageCircle, Music2, PanelLeftClose, PanelLeftOpen, Pause, Play, Plus, Settings2, Sparkles, Trash2, UserRound, X, Zap } from "lucide-react";
 import {
   api,
   assetDataUrl,
@@ -15,6 +15,7 @@ import { templateData } from "./lib/content";
 import type { AuthMode } from "./lib/ui-types";
 import { watchJob } from "./lib/job-polling";
 import { estimateGenerationPayment } from "./lib/generation-cost";
+import { DEFAULT_MODEL, MODEL_IDS, MODEL_LABELS, MODEL_SHORT_LABELS, isAnimationModel, type AnimationModel } from "../shared/models";
 import {
   buildPreviewDocument,
   createAnimationSourceDownload,
@@ -26,6 +27,21 @@ import "./studio-fidelity.css";
 import { AudioPanel, type PreparedAudio } from "./AudioPanel";
 
 type Uploaded = { id: string; url: string; name: string; preview: string };
+const MODEL_PREFERENCE = 'cmv.studio.model';
+
+// 旧版本没有记录模型，沿用当时的默认值。仅用户主动选择时才更改新项目偏好。
+function savedModel(item?: Job | Version): AnimationModel {
+  return isAnimationModel(item?.model) ? item.model : DEFAULT_MODEL;
+}
+
+function readModelPreference(): AnimationModel {
+  try {
+    const stored = localStorage.getItem(MODEL_PREFERENCE);
+    if (isAnimationModel(stored)) return stored;
+  } catch { /* 隐私模式下仍可在当前会话选择模型。 */ }
+  return DEFAULT_MODEL;
+}
+
 export function StudioPage({
   user,
   onAuth,
@@ -58,6 +74,13 @@ export function StudioPage({
   const [assets, setAssets] = useState<Uploaded[]>([]);
   const [assetsLoading, setAssetsLoading] = useState(false);
   const [prompt, setPrompt] = useState("");
+  const [model, setModel] = useState(readModelPreference);
+  const preferredModel = useRef(model);
+  function selectModel(next: AnimationModel) {
+    preferredModel.current = next;
+    setModel(next);
+    try { localStorage.setItem(MODEL_PREFERENCE, next); } catch { /* 保留当前会话偏好。 */ }
+  }
   const [aspect, setAspect] = useState<"16:9" | "9:16" | "1:1">("16:9");
   const [duration, setDuration] = useState<10 | 15 | 30>(15);
   const [selectedShot, setSelectedShot] = useState("");
@@ -262,6 +285,7 @@ export function StudioPage({
     setProject(null);
     setVersions([]);
     setActiveVersion(null);
+    setModel(preferredModel.current);
     setAssets([]);
     setAssetsLoading(false);
     if (previousUserId !== null || nextUserId === null) setPrompt("");
@@ -310,7 +334,8 @@ export function StudioPage({
     };
   }, [user?.id]);
   useEffect(() => {
-    if (!projectId) return;
+    // 刚提交的新项目由任务轮询加载首版，避免空的项目快照重置模型并提前解锁发送。
+    if (!projectId || job?.projectId === projectId) return;
     let alive = true;
     const requestUserId = currentUserIdRef.current;
     const selection = selectionRef.current;
@@ -337,6 +362,7 @@ export function StudioPage({
         const activeJob =
           r.jobs.find((x) => x.status === "queued" || x.status === "running") ??
           null;
+        setModel(savedModel(activeJob ?? v ?? r.jobs[0]));
         setJob(activeJob);
         setBusy(Boolean(activeJob));
         setJobProgress(activeJob?.progress ?? "");
@@ -419,6 +445,7 @@ export function StudioPage({
         setPreviewChannel(crypto.randomUUID());
         setReadyChannel("");
         setActiveVersion(v ?? null);
+        setModel(savedModel(v ?? next));
         setBusy(false);
         setPendingPrompt('');
         onCredits();
@@ -428,6 +455,10 @@ export function StudioPage({
       onFailed: (next) => {
         if (!isCurrent()) return;
         setBusy(false);
+        if (pendingPrompt) {
+          setPrompt(pendingPrompt);
+          setPendingPrompt('');
+        }
         setError(
           next.error ||
             "This generation did not finish. Credits have been returned if the request failed on our side.",
@@ -557,6 +588,7 @@ export function StudioPage({
     try {
       const result = await api.startJob({
         prompt: composeGenerationPrompt(prompt, { styleId, effectIds, brandColors, assets: assets.map(a => a.id) }),
+        model,
         aspect,
         duration,
         assetIds: assets.map((x) => x.id),
@@ -575,6 +607,7 @@ export function StudioPage({
       navigate(`/studio/v/${result.projectId}`, { replace: Boolean(projectId) });
       setJob({
         id: result.jobId,
+        model: result.model ?? model,
         status: "queued",
         progress: "Waiting for a render slot",
         projectId: result.projectId,
@@ -595,6 +628,7 @@ export function StudioPage({
     if (activeVersion?.id === v.id) return;
     setAssetsLoading(true);
     setActiveVersion(v);
+    setModel(savedModel(v));
     setSelectedShot("");
     setTimeline(0);
     setPreviewChannel(crypto.randomUUID());
@@ -723,6 +757,7 @@ export function StudioPage({
         setProject(null);
         setVersions([]);
         setActiveVersion(null);
+        setModel(preferredModel.current);
         setJob(null);
         setBusy(false);
         setView('new');
@@ -743,6 +778,7 @@ export function StudioPage({
     setProject(null);
     setVersions([]);
     setActiveVersion(null);
+    setModel(preferredModel.current);
     setAssets([]);
     setPrompt("");
     setJob(null);
@@ -811,8 +847,12 @@ export function StudioPage({
   const currentScene = studioScenarios.find(s => s.id === sceneId);
   const controlsDisabled = busy || exporting || uploading || assetsLoading;
   const composer = <div className="ed-ask"><div className="composer">
+    <div className="cmv-composer-meta">
     {!hasProject && <p className="muted small cmv-generation-balance">{user ? `${user.singleVideoGenerations ?? 0} purchased video generation${user.singleVideoGenerations === 1 ? '' : 's'} remaining · ${generationPayment.label} for this video` : 'Registration includes 0 free videos.'} <a href="/pricing#single-video">Buy one video · $5</a> · <a href="/pricing#credit-pack">Buy credits</a></p>}
     {hasProject && <p className="muted small cmv-generation-balance">Extra edits and AI voiceover use credits. <a href="/pricing#credit-pack">Buy credits</a></p>}
+      <button type="button" className="cmv-inline-help" aria-label="Send us a message"
+        onClick={() => window.dispatchEvent(new Event('cmv:support'))}><MessageCircle size={20} /></button>
+    </div>
     {brandColors.length > 0 && <div className="cmp-added"><span className="pchip">{brandColors.map(color => <i key={color} className="dot" style={{ background: color }} />)}Brand colours<button aria-label="Remove brand colours" onClick={() => setBrandColors([])}>×</button></span></div>}
     {(error || previewDocument.error) && <p className="error" role="alert">{error || previewDocument.error}</p>}
     <div className="ed-ask-box" onDragOver={event => { if (event.dataTransfer.types.includes('Files')) event.preventDefault(); }} onDrop={event => { event.preventDefault(); if (!controlsDisabled) void uploadFiles(event.dataTransfer.files); }}>
@@ -823,21 +863,22 @@ export function StudioPage({
         <label className="sr-only" htmlFor="brief">Prompt</label>
         <textarea id="brief" ref={promptRef} rows={hasProject ? 2 : 3} maxLength={2000} value={prompt} onChange={event => setPrompt(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void startGeneration(); } }} onPaste={event => { if (event.clipboardData.files.length && !controlsDisabled) { event.preventDefault(); void uploadFiles(event.clipboardData.files); } }} placeholder={hasProject ? currentShot ? 'What should change in this part?' : 'What would you like to change?' : assets.length ? 'Say what should move in your images… type @ to name one' : 'Describe your video, or add an image…'} disabled={busy || exporting} />
       </div>
-      <div className="ws-tools">
+      <div className="ws-tools cmv-composer-tools">
         <button className="tool-round" aria-label="Add an image" title="Add an image" disabled={controlsDisabled || assets.length >= 4} onClick={() => inputRef.current?.click()}>{uploading ? <LoaderCircle size={16} className="spin" /> : <Plus size={16} />}</button>
         <EffectPicker value={effectIds} onChange={setEffectIds} disabled={controlsDisabled} suggested={currentScene?.effects} />
         {!hasProject && <VideoSettings aspect={aspect} duration={duration} styleId={styleId} brandColors={brandColors} cost={generationPayment.label} onAspect={setAspect} onDuration={setDuration} onStyle={setStyleId} onColors={setBrandColors} disabled={controlsDisabled} />}
         {hasProject && <span className="mono muted cmv-edit-cost">{generationPayment.label}</span>}
+        <ModelPicker value={model} onChange={selectModel} disabled={controlsDisabled} cost={generationPayment.label} />
         <button className="ed-send" aria-label="Send" disabled={controlsDisabled || prompt.trim().length < 2} onClick={() => void startGeneration()}>{busy ? <span className="pulse" /> : <ArrowUp size={16} />}</button>
       </div>
     </div>
   </div></div>;
   const chat = <section className="ed-chat ws-chat" aria-label="Chat"><div className="ed-msgs">
     {orderedVersions.map((version, index) => <div className="ws-turn" key={version.id}>
-      <div className="ed-user"><p>{version.prompt.split(/\n\n(?:Visual style:|Motion effect:|Brand colours:|@Image1 is image asset )/)[0]}</p><span className="ed-chips mono">{aspect} · {duration}s{version.assetIds.length ? ` · ${version.assetIds.length} image${version.assetIds.length > 1 ? 's' : ''}` : ''}</span></div>
+      <div className="ed-user"><p>{version.prompt.split(/\n\n(?:Visual style:|Motion effect:|Brand colours:|@Image1 is image asset )/)[0]}</p><span className="ed-chips mono">{aspect} · {duration}s{version.assetIds.length ? ` · ${version.assetIds.length} image${version.assetIds.length > 1 ? 's' : ''}` : ''} · {MODEL_LABELS[savedModel(version)]}</span></div>
       <div className="ed-opus"><div className="ed-done"><Check size={15} /><b>{index ? 'Done. Your change is ready.' : 'Done. Your video is ready.'}</b></div><div className="ed-ver-row"><span className="mono">v{index + 1}</span><button disabled={controlsDisabled} aria-pressed={activeVersion?.id === version.id} onClick={() => void chooseVersion(version)}>{activeVersion?.id === version.id ? 'Showing' : 'Show'}</button>{index > 0 && <button disabled={controlsDisabled} onClick={() => void chooseVersion(orderedVersions[index - 1])}>Undo</button>}</div></div>
     </div>)}
-    {pendingPrompt && <div className="ed-user"><p>{pendingPrompt}</p><span className="ed-chips mono">{aspect} · {duration}s</span></div>}
+    {pendingPrompt && <div className="ed-user"><p>{pendingPrompt}</p><span className="ed-chips mono">{aspect} · {duration}s · {MODEL_LABELS[model]}</span></div>}
     {busy && <div className="ed-opus"><div className="ed-run"><div className="ed-run-head"><span className="pulse" /><b>{activeVersion ? 'Working on your change' : 'Making your video'}</b></div><p className="muted">{jobProgress}</p><ol className="run-steps"><li className={job?.status === 'running' ? 'done' : 'now'}>Read your brief</li><li className={job?.status === 'running' ? 'now' : ''}>Plan the storyboard</li><li>Write the animation code</li></ol><span className="muted small">You can leave and return to this video. Failed generation payments are returned automatically.</span></div></div>}
     <div ref={messagesEndRef} />
   </div>{composer}</section>;
@@ -1014,6 +1055,59 @@ function EffectPicker({ value, onChange, disabled, suggested }: { value: string[
   const categories = effectGroups.find(item => item.name === group)?.categories;
   const effects = group === 'Suggested' && suggested?.length ? studioEffects.filter(effect => suggested.includes(effect.id)) : categories ? studioEffects.filter(effect => categories.includes(effect.category)) : studioEffects;
   return <div className="picker-wrap fx-picker"><span className={`tool-pill fx-pill${value.length ? ' on' : ''}`}><button ref={button} disabled={disabled} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(current => !current)}><Sparkles size={14} /><span>{value.length ? studioEffects.find(effect => effect.id === value[0])?.name : 'Effect'}</span></button>{value.length > 0 && <button className="fx-pill-x" aria-label="Remove the effect" disabled={disabled} onClick={() => onChange([])}><X size={12} /></button>}</span>{open && <FloatingPanel anchor={button} label="Effects" width={540} onClose={() => setOpen(false)}><div className="pop-head"><b>Add an effect <span className="muted" style={{ fontWeight: 400 }}>· optional</span></b><span className="muted small">Pick one to add on top of what you ask for, or none.</span></div><button className="pick-row pick-none" aria-pressed={!value.length} onClick={() => onChange([])}><Sparkles size={25} /><span className="pick-text"><b>From my words</b><span>No extra effect. Claude Motion Video uses whatever you describe.</span></span>{!value.length && <span className="pick-check" aria-hidden="true">✓</span>}</button><div className="chips tabs">{effectGroups.map(item => <button key={item.name} className="chip small" aria-pressed={group === item.name} onClick={() => setGroup(item.name)}>{item.name}</button>)}</div><div className="fx-pick">{effects.map(effect => <button key={effect.id} className="fx-option" aria-pressed={value.includes(effect.id)} title={effect.desc} onClick={() => { onChange(value.includes(effect.id) ? [] : [effect.id]); setOpen(false); }}><EffectCanvas id={effect.id} /><span>{effect.name}</span></button>)}</div><div className="pop-foot"><span className="muted small">{value.length ? `${studioEffects.find(effect => effect.id === value[0])?.name} added` : 'Following your words'}</span><button className="btn small primary" onClick={() => setOpen(false)}>Done</button></div></FloatingPanel>}</div>;
+}
+
+function ModelPicker({ value, onChange, disabled, cost }: {
+  value: AnimationModel; onChange: (model: AnimationModel) => void; disabled: boolean; cost: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  const options = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (disabled) setOpen(false);
+    // 等浮层完成定位后再聚焦，避免浏览器跳到工作台顶部。
+    else if (open) queueMicrotask(() =>
+      options.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus({ preventScroll: true })
+    );
+  }, [open, disabled]);
+  function close() {
+    setOpen(false);
+    button.current?.focus({ preventScroll: true });
+  }
+  return <div className="picker-wrap cmv-model-picker">
+    <button ref={button} className="tool-pill" disabled={disabled} aria-haspopup="dialog"
+      aria-expanded={open && !disabled} aria-label={`Animation model: ${MODEL_LABELS[value]}`}
+      onClick={() => setOpen(current => !current)}
+      onKeyDown={event => {
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          event.preventDefault();
+          setOpen(true);
+        }
+      }}>
+      {MODEL_SHORT_LABELS[value]} <ChevronDown size={14} aria-hidden="true" />
+    </button>
+    {open && !disabled && <FloatingPanel anchor={button} label="Animation model" width={268} onClose={close}>
+      <div className="cmv-model-options" ref={options}>
+        <b>Animation model</b>
+        {MODEL_IDS.map((id, index) => <button key={id} aria-pressed={id === value}
+          onClick={() => { onChange(id); close(); }}
+          onKeyDown={event => {
+            if (event.key === 'Tab') { close(); return; }
+            const count = MODEL_IDS.length;
+            const target = {
+              ArrowDown: (index + 1) % count, ArrowUp: (index + count - 1) % count, Home: 0, End: count - 1,
+            }[event.key];
+            if (target !== undefined) {
+              event.preventDefault();
+              options.current?.querySelectorAll('button')[target]?.focus();
+            }
+          }}>
+          {MODEL_LABELS[id]} {id === value && <Check size={16} aria-hidden="true" />}
+        </button>)}
+        <span className="set-cost"><Zap size={13} aria-hidden="true" />{cost}</span>
+      </div>
+    </FloatingPanel>}
+  </div>;
 }
 
 function VideoSettings({ aspect, duration, styleId, brandColors, cost, disabled, onAspect, onDuration, onStyle, onColors }: {

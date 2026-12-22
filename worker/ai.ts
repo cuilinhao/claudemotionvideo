@@ -1,5 +1,9 @@
+import { parse } from 'acorn';
+import { DEFAULT_MODEL, isAnimationModel, type AnimationModel } from '../shared/models';
+
 type AnimationAsset = { id: string; mediaType: string; base64: string };
 type AnimationInput = {
+  model?: AnimationModel;
   prompt: string;
   aspect: string;
   duration: number;
@@ -115,6 +119,27 @@ export function parseAnimationResponse(value: unknown, duration: number): Animat
   if (!Array.isArray(value.content)) throw new Error('The provider returned an invalid animation response.');
   const text = value.content.filter(record).filter(block => block.type === 'text')
     .map(block => typeof block.text === 'string' ? block.text : '').join('\n').trim();
+  return parseComposition(text, value.usage, duration);
+}
+
+// Responses API 可能在最终消息前返回推理项。只接受完整的助手正文，拒答和截断都走原退款流程。
+function parseAstraResponse(value: unknown, duration: number): AnimationResult {
+  if (!record(value) || value.status !== 'completed' || value.error || value.incomplete_details
+    || !Array.isArray(value.output)) {
+    throw new Error('The provider returned an incomplete animation. Please try again.');
+  }
+  const messages = value.output.filter(record).filter(item => item.type === 'message' && item.role === 'assistant');
+  const message = messages[0];
+  if (messages.length !== 1 || message.status !== 'completed' || !Array.isArray(message.content)
+    || !message.content.length || !message.content.every(block => record(block)
+      && block.type === 'output_text' && typeof block.text === 'string')) {
+    throw new Error('The provider returned an invalid animation response.');
+  }
+  return parseComposition(message.content.map(block => block.text).join('').trim(), value.usage, duration);
+}
+
+// 两种上游只在协议层不同，保存版本前必须经过完全相同的代码与分镜校验。
+function parseComposition(text: string, rawUsage: unknown, duration: number): AnimationResult {
   const json = text.replace(/^```(?:json)?\s*\n?/i, '').replace(/\n?```\s*$/, '');
   let result: unknown;
   try { result = JSON.parse(json); } catch { throw new Error('The provider returned malformed animation data. Please try again.'); }
@@ -141,7 +166,7 @@ export function parseAnimationResponse(value: unknown, duration: number): Animat
   }
   if (Math.abs(end - duration) > 0.02) throw new Error('The provider returned incomplete storyboard timing.');
   const usage: Record<string, number> = {};
-  if (record(value.usage)) for (const [key, count] of Object.entries(value.usage)) {
+  if (record(rawUsage)) for (const [key, count] of Object.entries(rawUsage)) {
     if (/^[a-z_]{1,64}$/.test(key) && typeof count === 'number' && Number.isFinite(count) && count >= 0) usage[key] = count;
   }
   return { html: result.html, storyboard: JSON.stringify(shots), usage };
@@ -185,6 +210,9 @@ export async function generateAnimation(
   env: { APIMART_API_KEY: string; APIMART_MODEL?: string }, input: AnimationInput,
 ): Promise<AnimationResult> {
   if (!env.APIMART_API_KEY) throw new Error('Animation generation is not configured yet.');
+  const model = input.model ?? env.APIMART_MODEL ?? DEFAULT_MODEL;
+  if (!isAnimationModel(model)) throw new Error('Unsupported animation model.');
+  const astra = model === 'gpt-6.3-astra';
   if (!input.prompt?.trim() || input.prompt.length > 6000 || ![10, 15, 30].includes(input.duration)
     || !['16:9', '9:16', '1:1'].includes(input.aspect) || input.assets.length > 4) {
     throw new Error('Invalid animation request.');
@@ -192,15 +220,18 @@ export async function generateAnimation(
   if (input.previousHtml && input.previousHtml.length > MAX_HTML_LENGTH) throw new Error('The previous animation is too large to edit.');
   const [width, height] = input.aspect === '9:16' ? [1080, 1920] : input.aspect === '1:1' ? [1080, 1080] : [1920, 1080];
   const content: Array<Record<string, unknown>> = [];
+  const textType = astra ? 'input_text' : 'text';
   for (const asset of input.assets) {
     if (!/^[\w-]{1,128}$/.test(asset.id) || !['image/png', 'image/jpeg', 'image/webp'].includes(asset.mediaType)
       || !/^[A-Za-z0-9+/]+={0,2}$/.test(asset.base64) || asset.base64.length > 11_200_000) {
       throw new Error('An uploaded image cannot be used for animation.');
     }
-    content.push({ type: 'text', text: `Original uploaded image; asset ID: ${asset.id}. Render with window.ASSETS[${JSON.stringify(asset.id)}].` });
-    content.push({ type: 'image', source: { type: 'base64', media_type: asset.mediaType, data: asset.base64 } });
+    content.push({ type: textType, text: `Original uploaded image; asset ID: ${asset.id}. Render with window.ASSETS[${JSON.stringify(asset.id)}].` });
+    content.push(astra
+      ? { type: 'input_image', image_url: `data:${asset.mediaType};base64,${asset.base64}`, detail: 'auto' }
+      : { type: 'image', source: { type: 'base64', media_type: asset.mediaType, data: asset.base64 } });
   }
-  content.push({ type: 'text', text: JSON.stringify({
+  content.push({ type: textType, text: JSON.stringify({
     task: input.previousHtml ? 'Edit this existing animation' : 'Create a new animation',
     prompt: input.prompt, duration: input.duration, aspect: input.aspect, width, height,
     assetIds: input.assets.map(asset => asset.id), selectedShot: input.selectedShot ?? null,
@@ -211,13 +242,25 @@ export async function generateAnimation(
     messages.push({ role: 'assistant', content: input.previousHtml });
   }
   messages.push({ role: 'user', content });
+  // 由服务端决定请求地址、模型和输出上限。单次任务只调用一次，不自动重试或切换模型。
+  const request: { url: string; headers: Record<string, string>; body: object } = astra ? {
+    url: 'https://api.apimart.ai/v1/responses',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${env.APIMART_API_KEY}` },
+    body: {
+      model, instructions: SYSTEM_PROMPT, input: messages, store: false, stream: false,
+      reasoning: { effort: 'low' }, max_output_tokens: 16_000,
+    },
+  } : {
+    url: 'https://api.apimart.ai/v1/messages',
+    headers: { 'content-type': 'application/json', 'x-api-key': env.APIMART_API_KEY, 'anthropic-version': '2025-10-01' },
+    body: { model, max_tokens: 16_000, stream: false, system: SYSTEM_PROMPT, messages },
+  };
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), PROVIDER_TIMEOUT);
   try {
-    const response = await fetch('https://api.apimart.ai/v1/messages', {
-      method: 'POST', signal: controller.signal,
-      headers: { 'content-type': 'application/json', 'x-api-key': env.APIMART_API_KEY, 'anthropic-version': '2025-10-01' },
-      body: JSON.stringify({ model: env.APIMART_MODEL || 'claude-opus-5-5', max_tokens: 16000, stream: false, system: SYSTEM_PROMPT, messages }),
+    const response = await fetch(request.url, {
+      method: 'POST', signal: controller.signal, redirect: 'error',
+      headers: request.headers, body: JSON.stringify(request.body),
     });
     if (!response.ok) {
       await response.body?.cancel();
@@ -226,7 +269,8 @@ export async function generateAnimation(
         : 'The animation provider could not complete this request. Please try again later.';
       throw new Error(`${message} (HTTP ${response.status})`);
     }
-    const result = parseAnimationResponse(await readResponse(response), input.duration);
+    const payload = await readResponse(response);
+    const result = astra ? parseAstraResponse(payload, input.duration) : parseAnimationResponse(payload, input.duration);
     if (input.assets.length && (!/\bdrawImage\s*\(/.test(result.html) || !/window\s*\.\s*ASSETS\b/.test(result.html))) {
       throw new Error('The animation provider did not include the uploaded images. Please try again.');
     }
@@ -242,4 +286,3 @@ export async function generateAnimation(
     throw error;
   } finally { clearTimeout(timeout); }
 }
-import { parse } from 'acorn';

@@ -1,4 +1,5 @@
 import type { AudioAsset, ProjectAudio } from "../../shared/audio";
+import type { AnimationModel } from "../../shared/models";
 
 export type User = {
   id: string;
@@ -22,6 +23,7 @@ export type Project = {
 };
 export type Version = {
   id: string;
+  model?: AnimationModel;
   html: string;
   storyboard: string;
   prompt: string;
@@ -30,6 +32,7 @@ export type Version = {
 };
 export type Job = {
   id: string;
+  model?: AnimationModel;
   status: "queued" | "running" | "completed" | "failed";
   progress: string;
   error?: string;
@@ -131,6 +134,7 @@ export const api = {
   asset: (id: string) => request<Blob>(`/api/assets/${encodeURIComponent(id)}`),
   startJob: (input: {
     prompt: string;
+    model: AnimationModel;
     aspect: "16:9" | "9:16" | "1:1";
     duration: 10 | 15 | 30;
     assetIds: string[];
@@ -140,7 +144,7 @@ export const api = {
     paymentType?: 'single_video' | 'credits';
     idempotencyKey: string;
   }) =>
-    request<{ jobId: string; projectId: string; cost: number }>("/api/jobs", {
+    request<{ jobId: string; projectId: string; model?: AnimationModel; cost: number }>("/api/jobs", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(input),

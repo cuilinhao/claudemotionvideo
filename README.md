@@ -6,7 +6,8 @@
 
 - React 19、TypeScript、Vite 7；Cloudflare Worker/Hono 提供同源 API。
 - D1 保存用户、会话、积分流水、项目、任务、版本和 Stripe 事件；R2 保存原图、私有音频和 MP4；Cloudflare Workflows 执行生成任务。
-- Worker 将图片内容和提示发送至 APIMart Messages 接口，由模型返回 HTML Canvas 动画和 storyboard。默认模型配置在 `wrangler.jsonc` 的 `APIMART_MODEL`（当前值 `claude-opus-5-5`）；真实单次演示信息和边界见下文。
+- 工作台可用 Claude Opus 5.5 或 GPT-6.3 Astra 生成、改整片或改选中的镜头。主动选择保存在当前浏览器。切换历史版本时沿用该版本的模型，不覆盖新建偏好。两种模型采用相同的积分及单次生成规则，配音独立计费。
+- Worker 依据 `shared/models.ts` 校验模型。Claude 走 APIMart `/v1/messages`，Astra 走 `/v1/responses`。提示、原图和改稿时的上一版代码只提交到本次选定的接口。两者共用分镜及 Canvas 代码校验，不自动换模型或重试。未指定模型的新请求使用 `APIMART_MODEL`（默认 `claude-opus-5-5`）。
 - 上传：`POST /api/assets` 校验文件后存入私有 R2；`GET /api/assets/:id` 按登录用户校验并返回原图。
 - 生成：`POST /api/jobs` 校验用户、项目、素材和幂等键，在 D1 同批记账/建 job，然后创建 Workflow。Workflow 读取图片后调用 APIMart，校验生成代码并保存 `versions`；Studio 轮询 `GET /api/jobs/:id`。
 - 预览：Studio 取回版本 HTML 和授权图片数据，将内容放入仅 `allow-scripts` 的 sandbox iframe。CSP 禁止网络请求，消息桥用窗口来源及随机 channel 校验。
@@ -71,6 +72,12 @@ npx wrangler d1 execute claudemotionvideo-db --remote --file=migrations/0011_cre
 ```
 
 此迁移保留历史余额与流水，新增购买积分余额/来源，并替换余额触发器。只执行一次；执行前用 `PRAGMA table_info(users)` 确认尚无 `purchased_credits`。不要在已初始化最新版 schema 的空库重复执行。
+
+### 工作台模型选择的升级顺序
+
+1. 已有 0011 的数据库先备份并检查 `PRAGMA table_info(jobs)` 和 `PRAGMA table_info(versions)`。两表均无 `model` 时，在副本演练 [0012_animation_models.sql](migrations/0012_animation_models.sql) 后再迁移目标库。两列都已存在时跳过。只有一列存在时先核实迁移状态。
+2. 确认项目的 APIMart key 允许调用两个模型。旧记录默认为 `claude-opus-5-5`。先迁移再发布新版 Worker、Workflow 和工作台。回滚可保留新增列，先确认在途任务已结束。
+3. `npm test` 使用本地模拟的模型响应，不消耗 APIMart 额度。真实调用需单独核实模型权限、返回格式及账单。
 
 `--remote` 会写入真实 D1；仅在目标数据库和执行窗口确认后使用。D1 binding 名称为 `DB`，R2 binding 为 `BUCKET`，Workflow binding 为 `GENERATION`，详见 `wrangler.jsonc`。
 

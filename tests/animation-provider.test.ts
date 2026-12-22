@@ -12,6 +12,62 @@ const response = (text = JSON.stringify({ html, storyboard }), stop_reason = 'en
 });
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 
+describe('APIMart GPT-6.3 Astra Responses', () => {
+  const env = { APIMART_API_KEY: 'fixture', APIMART_MODEL: 'claude-opus-5-5' };
+  const input = { model: 'gpt-6.3-astra' as const, prompt: 'Animate the logo', duration: 10, aspect: '16:9', assets: [] };
+  const completed = (source = html) => ({
+    status: 'completed', type: 'message', role: 'assistant',
+    content: [{ type: 'output_text', text: JSON.stringify({ html: source, storyboard }) }],
+  });
+
+  it('uses one bounded, non-stored request and validates the final message after reasoning', async () => {
+    const fetchMock = vi.fn(async (_url: string, _init: RequestInit) => Response.json({
+      status: 'completed',
+      output: [{ type: 'reasoning', summary: [] }, completed()],
+      usage: { input_tokens: 37, output_tokens: 112, output_tokens_details: { reasoning_tokens: 12 } },
+    }));
+    vi.stubGlobal('fetch', fetchMock);
+    const result = await generateAnimation(env, input);
+    expect(fetchMock).toHaveBeenCalledOnce();
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe('https://api.apimart.ai/v1/responses');
+    const headers = new Headers(init.headers);
+    expect(headers.get('Authorization')).toBe('Bearer fixture');
+    expect(headers.has('x-api-key')).toBe(false);
+    const body = JSON.parse(String(init.body));
+    expect(body).toMatchObject({
+      model: input.model, stream: false, store: false, reasoning: { effort: 'low' }, max_output_tokens: 16000,
+      instructions: expect.stringContaining('window.seek'), input: [{ role: 'user', content: [{ type: 'input_text' }] }],
+    });
+    expect(JSON.parse(body.input[0].content[0].text)).toMatchObject({ prompt: input.prompt, width: 1920, height: 1080 });
+    expect(result.html).toContain('CMV_STORYBOARD');
+    expect(result.usage).toEqual({ input_tokens: 37, output_tokens: 112 });
+  });
+
+  it.each([
+    ['refusal', { output: [{ ...completed(), content: [{ type: 'refusal', refusal: 'declined' }] }] }],
+    ['truncated message', { output: [{ ...completed(), status: 'incomplete' }] }],
+    ['partial result', { incomplete_details: { reason: 'max_output_tokens' }, output: [completed()] }],
+    ['wrong speaker', { output: [{ ...completed(), role: 'user' }] }],
+    ['unexpected duplicate', { output: [completed(), completed()] }],
+    ['invalid canvas', { output: [completed(html.replace('window.seek', 'window.invalid'))] }],
+    ['blocked script', { output: [completed(html.replace('window.DURATION', 'fetch("x");window.DURATION'))] }],
+    ['another protocol', response()],
+  ])('rejects %s without a second model call', async (_case, payload) => {
+    const request = vi.fn(async () => Response.json({ status: 'completed', ...payload }));
+    vi.stubGlobal('fetch', request);
+    await expect(generateAnimation(env, input)).rejects.toThrow();
+    expect(request).toHaveBeenCalledOnce();
+  });
+
+  it('rejects unlisted models without calling upstream', async () => {
+    const request = vi.fn();
+    vi.stubGlobal('fetch', request);
+    await expect(generateAnimation(env, { ...input, model: 'unlisted' as never })).rejects.toThrow(/unsupported/i);
+    expect(request).not.toHaveBeenCalled();
+  });
+});
+
 describe('animation provider validation', () => {
   it('returns complete native Messages output with machine-readable shot timing', () => {
     const result = parseAnimationResponse(response(), 10);

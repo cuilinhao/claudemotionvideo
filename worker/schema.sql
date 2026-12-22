@@ -73,7 +73,8 @@ CREATE INDEX IF NOT EXISTS assets_user ON assets(user_id);
 CREATE TABLE IF NOT EXISTS versions (
   id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
   user_id TEXT NOT NULL REFERENCES users(id), html TEXT NOT NULL, storyboard TEXT NOT NULL,
-  prompt TEXT NOT NULL, asset_ids TEXT NOT NULL, mp4_key TEXT, created_at TEXT NOT NULL
+  prompt TEXT NOT NULL, asset_ids TEXT NOT NULL, mp4_key TEXT, created_at TEXT NOT NULL,
+  model TEXT NOT NULL DEFAULT 'claude-opus-5-5'
 );
 CREATE INDEX IF NOT EXISTS versions_project ON versions(project_id,created_at);
 CREATE TABLE IF NOT EXISTS jobs (
@@ -83,6 +84,7 @@ CREATE TABLE IF NOT EXISTS jobs (
   status TEXT NOT NULL CHECK(status IN ('queued','running','completed','failed')),
   progress TEXT NOT NULL DEFAULT 'Queued', error TEXT, version_id TEXT, ai_attempted INTEGER NOT NULL DEFAULT 0,
   idempotency_key TEXT NOT NULL, request_hash TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+  model TEXT NOT NULL DEFAULT 'claude-opus-5-5',
   UNIQUE(user_id,idempotency_key)
 );
 CREATE INDEX IF NOT EXISTS jobs_status ON jobs(status,updated_at);
