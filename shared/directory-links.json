@@ -64,5 +64,12 @@
     "title": "Featured on TechTrendin",
     "rel": "noopener noreferrer",
     "badge": { "src": "https://www.techtrendin.com/badges/featured-light.png", "width": 176, "height": 53 }
+  },
+  {
+    "name": "AltHunt",
+    "href": "https://althunt.io/compare/claude-motion-video-vs-jitter",
+    "title": "Featured on AltHunt",
+    "rel": "noopener",
+    "badge": { "src": "https://althunt.io/api/badge/claude-motion-video-vs-jitter.svg?style=featured&theme=light", "width": 168, "height": 36 }
   }
 ]
