@@ -1,3 +1,4 @@
+import { issueVideos } from './issues.mjs';
 import { escapeHtml as e, jsonLd, metadata, origin } from '../seo/shared.mjs';
 
 const date = value => `<time datetime="${value}">${new Date(value).toLocaleDateString('en-US',
@@ -16,7 +17,7 @@ export function renderBlog(source, [latest, ...previous]) {
   const heading = `<div class="page-head"><h1>Video prompts and guides</h1><p>Watch the results, copy the prompts and see how creators direct each shot.</p></div>
 <a class="post-feature" href="${latest.path}">
   <img class="astra-cover" referrerpolicy="no-referrer" src="${e(lead.poster)}" alt="${e(lead.alt)}" width="1280" height="720" fetchpriority="high">
-  <div class="post-body"><p class="post-meta">GPT-6.3 Astra · Issue ${latest.number} · ${date(latest.date)}</p>
+  <div class="post-body"><p class="post-meta">GPT-6.3 Astra · Issue ${latest.number} · ${date(latest.date)}${latest.spotlight ? ' · Bonus video' : ''}</p>
   <h2>${e(latest.title)}</h2><p>${e(latest.description)}</p></div>
 </a>
 ${previous.length ? `<details class="astra-archive" open><summary>Previous Astra issues</summary>
@@ -28,22 +29,28 @@ ${previous.length ? `<details class="astra-archive" open><summary>Previous Astra
   return withStyle(metadata(source, page).replace(marker, () => heading));
 }
 
+function renderPrompt(item) {
+  return `<div class="astra-text"><strong>${e(item.label)}</strong><p lang="${item.lang || 'en'}">${e(item.prompt)}</p></div>
+      <div class="astra-actions">
+        <button type="button" class="btn" data-copy="${e(item.prompt)}" aria-label="Copy prompt for ${e(item.title)}">Copy prompt</button>
+        <a href="${link(item, item.promptPost)}" target="_blank" rel="noopener noreferrer">${item.article ? 'Read the full template' : item.promptPost ? 'Read the original prompt' : 'View original post'} ↗</a>
+      </div>`;
+}
+
 function renderClip(item, i) {
+  const id = item.model ? 'spotlight' : 'clip-' + (i + 1);
+  const credit = item.model ? `<p class="post-meta">Bonus video · ${e(item.model)}</p>` : '';
   const byline = `@${item.author} · ${item.likes.toLocaleString('en-US')} ${item.article ? 'article ' : ''}likes`;
-  return `<section class="astra-clip" id="clip-${i + 1}" aria-labelledby="name-${i + 1}">
+  return `<section class="astra-clip" id="${id}" aria-labelledby="name-${i + 1}">
     <figure>
       <video controls playsinline preload="none"${item.vertical ? ' class="portrait"' : ''} poster="${e(item.poster)}" src="${e(item.src)}" aria-label="${e(item.title)}"></video>
       <figcaption><a href="${link(item)}" target="_blank" rel="noopener noreferrer">${byline} ↗</a>
         <span>${date(item.published)} · ${duration(item.duration)}</span></figcaption>
     </figure>
     <div class="astra-brief">
-      <h2 id="name-${i+1}">${e(item.title)}</h2>
+      ${credit}<h2 id="name-${i+1}">${e(item.title)}</h2>
       <p>${e(item.note)}</p>
-      <div class="astra-text"><strong>${e(item.label)}</strong><p lang="${item.lang || 'en'}">${e(item.prompt)}</p></div>
-      <div class="astra-actions">
-        <button type="button" class="btn" data-copy="${e(item.prompt)}" aria-label="Copy prompt for ${e(item.title)}">Copy prompt</button>
-        <a href="${link(item, item.promptPost)}" target="_blank" rel="noopener noreferrer">${item.article ? 'Read the full template' : item.promptPost ? 'Read the original prompt' : 'View original post'} ↗</a>
-      </div>
+      ${item.prompt ? renderPrompt(item) : `<div class="astra-actions"><a href="${link(item)}" target="_blank" rel="noopener noreferrer">View original post ↗</a></div>`}
     </div>
   </section>`;
 }
@@ -52,11 +59,15 @@ export function renderIssue(source, issue) {
   const {path, title, description, cases} = issue;
   const url = origin + path;
   const image = cases[0].poster;
+  const videos = issueVideos(issue);
+  const credits = issue.spotlight
+    ? 'The first five examples use GPT-6.3 Astra. The bonus video lists its own model credits.'
+    : 'The creators used GPT-6.3 Astra in their own workflows. Each adaptation links to the creator’s full instructions.';
   const posting = {
     '@type': 'BlogPosting', headline: title, url, mainEntityOfPage: url, description, image,
     inLanguage: 'en', datePublished: issue.date, author: {'@type':'Organization', name:'Claude Motion Video', url:origin + '/'},
-    video: cases.map(c => ({
-      '@type':'VideoObject', name:c.title, description:c.note, thumbnailUrl:c.poster, uploadDate:c.published,
+    video: videos.map(c => ({
+      '@type':'VideoObject', name:c.title, description:c.model ? c.model + ' · ' + c.note : c.note, thumbnailUrl:c.poster, uploadDate:c.published,
       duration:`PT${c.duration}S`, contentUrl:c.src, url:link(c), author:{'@type':'Person', name:'@' + c.author},
     })),
   };
@@ -65,9 +76,9 @@ export function renderIssue(source, issue) {
       <div class="astra-date"><a href="/blogs">All articles</a> / Issue ${issue.number} · ${date(issue.date)}</div>
       <h1>${e(title)}</h1><p>${e(issue.intro)}</p>
     </header>
-    ${cases.map(renderClip).join('\n')}
+    ${videos.map(renderClip).join('\n')}
     <footer class="astra-end"><h2>Try one change</h2><p>${e(issue.closing)}</p>
-      <p>Video credits and like counts come from the linked X posts, checked on ${date(issue.date)}. The creators used GPT-6.3 Astra in their own workflows. Each adaptation links to the creator’s full instructions.</p>
+      <p>Video credits and like counts come from the linked X posts, checked on ${date(issue.date)}. ${credits}</p>
       <a href="/blogs">Browse all articles</a>
     </footer>
   </article></main>`;

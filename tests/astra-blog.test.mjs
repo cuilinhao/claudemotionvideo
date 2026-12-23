@@ -27,8 +27,8 @@ describe('Astra video prompt articles', () => {
     expect(d.querySelector('meta[name=referrer]').content).toBe('same-origin');
     const json = JSON.parse(d.querySelector('script[type="application/ld+json"]').textContent);
     expect(json.url).toBe('https://cmotionvideo.com' + issue.path);
-    expect(json.video).toHaveLength(5);
-    const sections = [...d.querySelectorAll('.astra-clip')];
+    expect(json.video).toHaveLength(issue.spotlight ? 6 : 5);
+    const sections = [...d.querySelectorAll('.astra-clip:not(#spotlight)')];
     expect(sections).toHaveLength(5);
     sections.forEach((s,i) => {
       const c = issue.cases[i];
@@ -40,6 +40,65 @@ describe('Astra video prompt articles', () => {
       expect(s.querySelector('.astra-text p').textContent).toBe(c.prompt);
       expect(json.video[i].contentUrl).toBe(c.src);
     });
+  });
+
+  function withSpotlight(model = 'Claude Opus 5.6') {
+    const data = sample();
+    const { title, author, post, published, likes, duration, src, poster, alt, note } =
+      JSON.parse(readFileSync('scripts/blog/issues/002.json', 'utf8')).cases[0];
+    data.edition = 'nightly';
+    data.spotlight = { title, author, post, published, likes, duration, src, poster, alt, note, model };
+    return { number: '020', data };
+  }
+
+  it.each([
+    'GPT-6.3 Astra', 'Claude Opus 5.6',
+    'GPT-6.3 Astra vs Claude Opus 5.6', 'GPT-6.3 Astra + Claude Opus 5.6',
+  ])(
+    'credits the extra video separately for %s, even without a public prompt', model => {
+      const [issue] = validateIssues([withSpotlight(model)]);
+      const d = doc(renderIssue(source, issue));
+      const bonus = d.querySelector('#spotlight');
+      expect(d.querySelectorAll('video')).toHaveLength(6);
+      expect(d.querySelectorAll('[data-copy]')).toHaveLength(5);
+      expect(bonus.querySelector('[data-copy]')).toBeNull();
+      expect(bonus.textContent).toContain(model);
+      expect(bonus.querySelector('figcaption a').href).toBe('https://x.com/' + issue.spotlight.author + '/status/' + issue.spotlight.post);
+      expect(bonus.querySelector('video').poster).toBe(issue.spotlight.poster);
+      expect(bonus.querySelector('video').src).toBe(issue.spotlight.src);
+      expect(d.querySelector('.astra-end').textContent).not.toContain('The creators used GPT-6.3 Astra');
+      const json = JSON.parse(d.querySelector('script[type="application/ld+json"]').textContent);
+      expect(json.video).toHaveLength(6);
+      expect(json.video[5].contentUrl).toBe(issue.spotlight.src);
+      expect(doc(renderBlog(source, [issue])).querySelector('.post-feature').textContent).toContain('Bonus video');
+    });
+
+  it('supports a verified bonus prompt and checks it against the five main prompts', () => {
+    const entry = withSpotlight();
+    Object.assign(entry.data.spotlight, {prompt:'Create a product title.', label:'Studio adaptation'});
+    const [issue] = validateIssues([entry]);
+    expect(doc(renderIssue(source, issue)).querySelector('#spotlight [data-copy]').dataset.copy).toBe(entry.data.spotlight.prompt);
+    entry.data.spotlight.prompt = entry.data.cases[0].prompt;
+    expect(() => validateIssues([entry])).toThrow('Repeated Astra entry: prompt:');
+  });
+
+  it('keeps five required prompts and permits only one distinct, credited spotlight', () => {
+    for (const change of [
+      d => d.cases.pop(), d => d.cases.push(d.cases[0]), d => { d.spotlight = [d.spotlight]; },
+      d => { d.spotlight.model = 'Opus 5.5'; }, d => { delete d.spotlight.model; },
+      d => { d.spotlight.post = d.cases[0].post; },
+      d => { d.spotlight.src = d.cases[0].src; d.spotlight.poster = d.cases[0].poster; },
+      d => { d.spotlight.published = '2099-12-31'; }, d => { d.spotlight.poster = d.cases[2].poster; },
+      d => { d.spotlight.prompt = 'Missing label'; },
+    ]) {
+      const entry = withSpotlight();
+      change(entry.data);
+      expect(() => validateIssues([entry])).toThrow();
+    }
+    const previous = {number:'002',data:JSON.parse(readFileSync('scripts/blog/issues/002.json','utf8'))};
+    const entry = withSpotlight();
+    entry.data.date = '2026-12-23';
+    expect(() => validateIssues([previous,entry])).toThrow('Repeated Astra entry: post:');
   });
 
   it('rejects missing, reused or mismatched material, but permits a separate launch and nightly edition', () => {
