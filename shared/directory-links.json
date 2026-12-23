@@ -71,5 +71,15 @@
     "title": "Featured on AltHunt",
     "rel": "noopener",
     "badge": { "src": "https://althunt.io/api/badge/claude-motion-video-vs-jitter.svg?style=featured&theme=light", "width": 168, "height": 36 }
+  },
+  {
+    "name": "FindAIKit",
+    "href": "https://findaikit.com/",
+    "rel": "noopener noreferrer"
+  },
+  {
+    "name": "AINavDir",
+    "href": "https://www.ainavdir.com/",
+    "rel": "noopener noreferrer"
   }
 ]
