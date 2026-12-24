@@ -80,6 +80,8 @@
   {
     "name": "AINavDir",
     "href": "https://www.ainavdir.com/",
-    "rel": "noopener noreferrer"
+    "title": "Listed on AINavDir",
+    "rel": "noopener",
+    "badge": { "src": "https://www.ainavdir.com/badges/listed-on-ainavdir.svg", "width": 252, "height": 64 }
   }
 ]
