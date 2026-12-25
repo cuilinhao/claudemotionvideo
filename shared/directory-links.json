@@ -109,5 +109,12 @@
     "title": "Claude Motion Video on NowFound",
     "rel": "noopener",
     "badge": { "src": "https://nowfound.app/badge/claude-motion-video.svg", "height": 32 }
+  },
+  {
+    "name": "BotPages",
+    "href": "https://botpages.net/",
+    "title": "BotPages",
+    "rel": "noopener",
+    "badge": { "src": "https://botpages.net/badge.svg", "width": 74, "height": 20 }
   }
 ]
