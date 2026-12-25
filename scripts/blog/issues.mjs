@@ -21,9 +21,19 @@ const issue = z.object({
   date: z.iso.date(), edition: z.enum(['launch', 'nightly']),
   title: nonempty, description: nonempty, intro: nonempty, closing: nonempty,
   cases: z.array(clip).length(5),
-  // 精选不占五个工作案例名额。没有作者提示词时仅展示视频、出处和点评。
-  spotlight: z.union([video.extend({model}), clip.extend({model})]).optional(),
+  // 精选可省略，一旦入选就与工作案例一样要求非空提示词和标签。
+  spotlight: clip.extend({model}).optional(),
 }).strict();
+
+// 仅兼容规则调整前已发布的第 005 期原片，不能换片或用于新一期。
+const issue005 = issue.or(issue.extend({
+  date: z.literal('2026-12-24'), edition: z.literal('nightly'),
+  spotlight: video.extend({
+    model: z.literal('GPT-6.3 Astra vs Claude Opus 5.6'),
+    author: z.literal('ethanplusai'), post: z.literal('2135331713165431137'),
+    src: z.string().startsWith('https://video.twimg.com/amplify_video/2135331588095332352/'),
+  }),
+}));
 
 export function issueVideos({ cases, spotlight }) {
   return spotlight ? [...cases, spotlight] : cases;
@@ -38,7 +48,7 @@ export function validateIssues(entries) {
   }
   return entries.map(({ number, data }) => {
     if (!/^\d{3,}$/.test(number)) throw new Error('Use a numeric issue filename such as 001.json');
-    const entry = issue.parse(data);
+    const entry = (number === '005' ? issue005 : issue).parse(data);
     unique('slot:' + entry.date + ':' + entry.edition);
     for (const item of issueVideos(entry)) {
       const media = item.src.match(/^https:\/\/video\.twimg\.com\/(amplify_video|ext_tw_video)\/(\d+)\/vid\/(?:avc1\/)?(\d+)x(\d+)\/[\w-]+\.mp4(?:\?tag=\d+)?$/);

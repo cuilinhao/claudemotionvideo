@@ -44,10 +44,9 @@ describe('Astra video prompt articles', () => {
 
   function withSpotlight(model = 'Claude Opus 5.6') {
     const data = sample();
-    const { title, author, post, published, likes, duration, src, poster, alt, note } =
-      JSON.parse(readFileSync('scripts/blog/issues/002.json', 'utf8')).cases[0];
+    const clip = JSON.parse(readFileSync('scripts/blog/issues/002.json', 'utf8')).cases[0];
     data.edition = 'nightly';
-    data.spotlight = { title, author, post, published, likes, duration, src, poster, alt, note, model };
+    data.spotlight = { ...clip, model };
     return { number: '020', data };
   }
 
@@ -55,13 +54,14 @@ describe('Astra video prompt articles', () => {
     'GPT-6.3 Astra', 'Claude Opus 5.6',
     'GPT-6.3 Astra vs Claude Opus 5.6', 'GPT-6.3 Astra + Claude Opus 5.6',
   ])(
-    'credits the extra video separately for %s, even without a public prompt', model => {
+    'credits the extra video separately for %s and includes its copyable prompt', model => {
       const [issue] = validateIssues([withSpotlight(model)]);
       const d = doc(renderIssue(source, issue));
       const bonus = d.querySelector('#spotlight');
       expect(d.querySelectorAll('video')).toHaveLength(6);
-      expect(d.querySelectorAll('[data-copy]')).toHaveLength(5);
-      expect(bonus.querySelector('[data-copy]')).toBeNull();
+      expect(d.querySelectorAll('[data-copy]')).toHaveLength(6);
+      expect(bonus.querySelector('[data-copy]').dataset.copy).toBe(issue.spotlight.prompt);
+      expect(bonus.querySelector('.astra-text strong').textContent).toBe(issue.spotlight.label);
       expect(bonus.textContent).toContain(model);
       expect(bonus.querySelector('figcaption a').href).toBe('https://x.com/' + issue.spotlight.author + '/status/' + issue.spotlight.post);
       expect(bonus.querySelector('video').poster).toBe(issue.spotlight.poster);
@@ -73,11 +73,46 @@ describe('Astra video prompt articles', () => {
       expect(doc(renderBlog(source, [issue])).querySelector('.post-feature').textContent).toContain('Bonus video');
     });
 
-  it('supports a verified bonus prompt and checks it against the five main prompts', () => {
+  it('requires a nonblank prompt and label for all new videos, including the optional bonus', () => {
+    for (const fields of [{}, {prompt:'Only text'}, {label:'Only label'},
+      {prompt:'   ', label:'Studio adaptation'}, {prompt:'A brief', label:'  '}]) {
+      for (const target of ['case', 'spotlight']) {
+        const entry = withSpotlight();
+        const clip = target === 'case' ? entry.data.cases[0] : entry.data.spotlight;
+        for (const key of ['prompt', 'label', 'promptPost', 'lang']) delete clip[key];
+        Object.assign(clip, fields);
+        expect(() => validateIssues([entry])).toThrow();
+      }
+    }
     const entry = withSpotlight();
-    Object.assign(entry.data.spotlight, {prompt:'Create a product title.', label:'Studio adaptation'});
+    delete entry.data.spotlight;
     const [issue] = validateIssues([entry]);
-    expect(doc(renderIssue(source, issue)).querySelector('#spotlight [data-copy]').dataset.copy).toBe(entry.data.spotlight.prompt);
+    expect(doc(renderIssue(source, issue)).querySelectorAll('[data-copy]')).toHaveLength(5);
+  });
+
+  it('preserves only the original promptless video in the published issue 005', () => {
+    const data = JSON.parse(readFileSync('scripts/blog/issues/005.json', 'utf8'));
+    const [archive] = validateIssues([{number:'005', data}]);
+    expect(doc(renderIssue(source, archive)).querySelector('#spotlight [data-copy]')).toBeNull();
+    expect(() => validateIssues([{number:'006', data}])).toThrow();
+    for (const change of [
+      d => { d.date = '2026-12-25'; },
+      d => { d.spotlight.post = '2135331713165431138'; },
+      d => { d.spotlight.author = 'another_author'; },
+      d => {
+        const other = withSpotlight().data.spotlight;
+        d.spotlight.src = other.src;
+        d.spotlight.poster = other.poster;
+      },
+    ]) {
+      const copy = structuredClone(data);
+      change(copy);
+      expect(() => validateIssues([{number:'005', data:copy}])).toThrow();
+    }
+  });
+
+  it('checks the bonus prompt against the five main prompts', () => {
+    const entry = withSpotlight();
     entry.data.spotlight.prompt = entry.data.cases[0].prompt;
     expect(() => validateIssues([entry])).toThrow('Repeated Astra entry: prompt:');
   });
@@ -89,7 +124,6 @@ describe('Astra video prompt articles', () => {
       d => { d.spotlight.post = d.cases[0].post; },
       d => { d.spotlight.src = d.cases[0].src; d.spotlight.poster = d.cases[0].poster; },
       d => { d.spotlight.published = '2099-12-31'; }, d => { d.spotlight.poster = d.cases[2].poster; },
-      d => { d.spotlight.prompt = 'Missing label'; },
     ]) {
       const entry = withSpotlight();
       change(entry.data);
