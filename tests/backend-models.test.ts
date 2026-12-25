@@ -6,6 +6,7 @@ import { makeDb, seedUser } from './backend-db';
 import type { Env } from '../worker/types';
 
 const claude = 'claude-opus-5-5';
+const opus56 = 'claude-opus-5-6';
 const astra = 'gpt-6.3-astra';
 const legacy = { prompt: 'Animate a title', aspect: '16:9', duration: 10, assetIds: [], idempotencyKey: 'studio-model-test' };
 const step = {
@@ -33,7 +34,7 @@ async function setup() {
 describe('animation model selection', () => {
   it('rejects unsupported models before dispatch or payment, including lookalike IDs', async () => {
     const { post, db, balance, dispatch } = await setup();
-    for (const model of ['unknown', 'gpt-6.3-astra ', 'GPT-6.3-ASTRA', null, ['gpt-6.3-astra'], '']) {
+    for (const model of ['unknown', 'claude-opus-5.6', 'claude-opus-5-6 ', 'gpt-6.3-astra ', 'GPT-6.3-ASTRA', null, ['gpt-6.3-astra'], '']) {
       expect((await post({ model })).status).toBe(400);
     }
     expect(await db.prepare('SELECT COUNT(*) AS n FROM generation_payments').first('n')).toBe(0);
@@ -51,16 +52,16 @@ describe('animation model selection', () => {
     expect(dispatch).not.toHaveBeenCalled();
   });
 
-  it('pins the requested model across retries and refuses to reuse a key for another model', async () => {
+  it.each([astra, opus56])('pins %s across retries and refuses to reuse a key for another model', async model => {
     const { post, request, dispatch, balance } = await setup();
-    const first = await post({ model: astra });
+    const first = await post({ model });
     expect(first.status).toBe(202);
     const result = await first.json();
-    expect(result).toMatchObject({ model: astra, paymentType: 'credits', cost: 80 });
-    expect(await (await post({ model: astra })).json()).toEqual(result);
+    expect(result).toMatchObject({ model, paymentType: 'credits', cost: 80 });
+    expect(await (await post({ model })).json()).toEqual(result);
     expect((await post({ model: claude })).status).toBe(409);
     const pending = await (await request('/api/jobs/' + result.jobId)).json();
-    expect(pending).toMatchObject({ model: astra, status: 'queued' });
+    expect(pending).toMatchObject({ model, status: 'queued' });
     expect(pending).not.toHaveProperty('versionId');
     expect(dispatch).toHaveBeenCalledTimes(1);
     expect(await balance()).toBe(120);
@@ -76,12 +77,12 @@ describe('animation model selection', () => {
     expect(await balance()).toBe(120);
   });
 
-  it('reserves only the output ID for GPT without changing job IDs, request hashes or accounting keys', async () => {
+  it.each([[astra, 'version_g63_'], [opus56, 'version_o56_']])('reserves the %s output ID without changing job IDs, request hashes or accounting keys', async (model, prefix) => {
     const { env, db, post, request } = await setup();
-    const job = await (await post({ model: astra })).json();
-    const hash = await digest(JSON.stringify({ ...legacy, model: astra }));
+    const job = await (await post({ model })).json();
+    const hash = await digest(JSON.stringify({ ...legacy, model }));
     const suffix = (await digest('alice:' + legacy.idempotencyKey)).slice(0, 48);
-    const versionId = 'version_g63_' + suffix;
+    const versionId = prefix + suffix;
     expect(job).toMatchObject({ jobId: 'job_' + suffix, projectId: 'project_' + suffix });
     expect(job).not.toHaveProperty('versionId');
     expect(await db.prepare('SELECT version_id,request_hash FROM jobs').first()).toEqual({ version_id: versionId, request_hash: hash });
@@ -93,9 +94,9 @@ describe('animation model selection', () => {
       running = await view();
       return { html: 'anim', storyboard: '[]', usage: {} };
     });
-    expect(running).toMatchObject({ status: 'running', model: astra });
+    expect(running).toMatchObject({ status: 'running', model });
     expect(running).not.toHaveProperty('versionId');
-    expect(await view()).toMatchObject({ model: astra, status: 'completed', versionId });
+    expect(await view()).toMatchObject({ model, status: 'completed', versionId });
     expect(await db.prepare('SELECT latest_version_id FROM projects').first('latest_version_id')).toBe(versionId);
     expect(await db.prepare('SELECT id FROM versions').first('id')).toBe(versionId);
   });
@@ -119,15 +120,15 @@ describe('animation model selection', () => {
     expect(await balance()).toBe(20);
   });
 
-  it('saves each model, inherits the chosen version on legacy edits and allows explicit cross-model shot edits', async () => {
+  it.each([astra, opus56])('saves %s, inherits it on legacy edits and allows explicit cross-model shot edits', async model => {
     const { env, post, request, balance } = await setup();
-    env.APIMART_MODEL = astra;
+    env.APIMART_MODEL = model;
     const original = await (await post({})).json();
-    expect(original.model).toBe(astra);
+    expect(original.model).toBe(model);
     env.APIMART_MODEL = claude;
     const generate = vi.fn(async () => ({ html: 'saved HTML', storyboard: '[]', usage: {} }));
     const { versionId } = await executeGeneration(env, step, original.jobId, generate);
-    expect(generate).toHaveBeenCalledWith(env, expect.objectContaining({ model: astra }));
+    expect(generate).toHaveBeenCalledWith(env, expect.objectContaining({ model }));
     const edit = { projectId: original.projectId, versionId, prompt: 'Move title up', selectedShot: 'shot-1' };
     const cross = await (await post({ ...edit, model: claude, idempotencyKey: 'explicit-change' })).json();
     expect(cross).toMatchObject({ model: claude, cost: 20 });
@@ -136,28 +137,31 @@ describe('animation model selection', () => {
       model: claude, previousHtml: 'saved HTML', selectedShot: 'shot-1',
     }));
     const inherited = await (await post({ ...edit, idempotencyKey: 'inherited-change' })).json();
-    expect(inherited).toMatchObject({ model: astra, cost: 20 });
+    expect(inherited).toMatchObject({ model, cost: 20 });
     const project = await (await request('/api/projects/' + original.projectId)).json();
     expect(project.versions).toEqual(expect.arrayContaining([
-      expect.objectContaining({ id: versionId, model: astra }),
+      expect.objectContaining({ id: versionId, model }),
       expect.objectContaining({ id: changed.versionId, model: claude }),
     ]));
-    expect(project.jobs).toContainEqual(expect.objectContaining({ id: inherited.jobId, model: astra }));
+    expect(project.jobs).toContainEqual(expect.objectContaining({ id: inherited.jobId, model }));
     expect(await balance()).toBe(80);
   });
 
-  it.each(['credits', 'single_video'])('refunds a failed GPT request once to its original %s balance', async paymentType => {
+  it.each([
+    [astra, 'credits'], [astra, 'single_video'],
+    [opus56, 'credits'], [opus56, 'single_video'],
+  ])('refunds a failed %s request once to its original %s balance', async (model, paymentType) => {
     const { db, env, post, balance, request } = await setup();
     const single = paymentType === 'single_video';
     if (single) await db.prepare("INSERT INTO single_video_ledger(id,user_id,amount,reason,external_key,created_at) VALUES ('one','alice',1,'test','grant','now')").run();
-    const job = await (await post({ model: astra })).json();
+    const job = await (await post({ model })).json();
     expect(job).toMatchObject({ paymentType, cost: single ? 0 : 80 });
     const fail = vi.fn(async () => { throw new Error('fixture'); });
     expect(await executeGeneration(env, step, job.jobId, fail)).toEqual({ failed: true });
     expect(await executeGeneration(env, step, job.jobId, fail)).toEqual({ skipped: true });
     expect(fail).toHaveBeenCalledTimes(1);
     const jobStatus = await (await request('/api/jobs/' + job.jobId)).json();
-    expect(jobStatus).toMatchObject({ model: astra, status: 'failed' });
+    expect(jobStatus).toMatchObject({ model, status: 'failed' });
     expect(jobStatus).not.toHaveProperty('versionId');
     const project = await (await request('/api/projects/' + job.projectId)).json();
     expect(project.jobs[0]).not.toHaveProperty('versionId');

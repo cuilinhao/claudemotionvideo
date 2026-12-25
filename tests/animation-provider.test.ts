@@ -20,7 +20,7 @@ describe('APIMart GPT-6.3 Astra Responses', () => {
     content: [{ type: 'output_text', text: JSON.stringify({ html: source, storyboard }) }],
   });
 
-  it.each(['claude-opus-5-5', 'gpt-6.3-astra'] as const)('rejects redirects for %s without forwarding credentials', async model => {
+  it.each(['claude-opus-5-5', 'claude-opus-5-6', 'gpt-6.3-astra'] as const)('rejects redirects for %s without forwarding credentials', async model => {
     const call = vi.fn(async (_url: string, _init: RequestInit) =>
       Response.redirect('https://example.invalid/other', 307));
     vi.stubGlobal('fetch', call);

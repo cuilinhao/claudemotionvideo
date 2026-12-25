@@ -10,7 +10,7 @@ Animate text and titles with AI
 
 Text animation generator
 
-Start with a screenshot or a sentence. Choose Claude Opus 5.5 or GPT-6.3 Astra. Describe an edit by chat and review the new version. Unlike most AI motion graphics tools, every frame is code.
+Start with a screenshot or a sentence. Choose Claude Opus 5.5 (default), Claude Opus 5.6, or GPT-6.3 Astra. Describe an edit by chat and review the new version. Unlike most AI motion graphics tools, every frame is code.
 
 Try it in the Studio Browse examples Claude Opus 5.5
 
@@ -314,7 +314,7 @@ App launch videos, product walkthroughs, mobile game ads, flash-sale ads, logo r
 
 ### Which AI makes the motion graphics?
 
-Choose Claude Opus 5.5 or GPT-6.3 Astra in Studio. You can switch models for an edit and compare the saved versions. See how it works on our Opus 5.5 video generator page.
+Choose Claude Opus 5.5, Claude Opus 5.6, or GPT-6.3 Astra in Studio. You can switch models for an edit and compare the saved versions. See how it works on our Opus 5.5 video generator page.
 
 ### Can I use the motion graphics commercially?
 

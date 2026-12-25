@@ -18,17 +18,24 @@ export type JobInput = z.infer<typeof jobInputSchema>;
 
 // 旧版本是 version_ 加十六进制摘要。新模型使用独立且永久固定的前缀，
 // 在原有 version_id 字段预留输出 ID，不改变任务 ID、支付流水或请求摘要。
-const ASTRA_VERSION_PREFIX = 'version_g63_';
+const VERSION_PREFIX: Record<AnimationModel, string | null> = {
+  'claude-opus-5-5': null, // 旧任务成功前没有版本 ID，完成后沿用 version_<摘要>。
+  'claude-opus-5-6': 'version_o56_',
+  'gpt-6.3-astra': 'version_g63_',
+};
+
 export function modelForVersion(versionId: string | null): AnimationModel {
-  return versionId?.startsWith(ASTRA_VERSION_PREFIX) ? 'gpt-6.3-astra' : 'claude-opus-5-5';
+  for (const model of MODEL_IDS) {
+    const prefix = VERSION_PREFIX[model];
+    if (prefix && versionId?.startsWith(prefix)) return model;
+  }
+  // 旧任务必须始终归属 5.5，不受当前默认模型的影响。
+  return 'claude-opus-5-5';
 }
 
 function reserveVersionId(jobId: string, model: AnimationModel): string | null {
-  switch (model) {
-    case 'gpt-6.3-astra': return ASTRA_VERSION_PREFIX + jobId.slice(4);
-    // Claude 旧任务在生成成功前没有版本 ID，包括已排队的历史任务。
-    case 'claude-opus-5-5': return null;
-  }
+  const prefix = VERSION_PREFIX[model];
+  return prefix ? prefix + jobId.slice(4) : null;
 }
 
 export const publicJob = (job: JobRow) => ({

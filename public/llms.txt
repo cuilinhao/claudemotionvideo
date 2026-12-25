@@ -1,8 +1,8 @@
 # Claude Motion Video
 
 > An AI text animation and motion graphics generator. Turn a sentence, a screenshot
-> or a title into an animated video. Every frame is rendered as code by Claude Opus 5.5,
-> so text and UI stay sharp and any line can be changed without re-rendering the clip.
+> or a title into an animated video. Choose Claude Opus 5.5, Claude Opus 5.6, or GPT-6.3 Astra
+> in Studio. The model writes animation code that your browser renders and exports.
 
 Independent product. Not affiliated with Anthropic.
 

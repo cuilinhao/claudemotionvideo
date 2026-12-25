@@ -6,8 +6,8 @@
 
 - React 19、TypeScript、Vite 7；Cloudflare Worker/Hono 提供同源 API。
 - D1 保存用户、会话、积分流水、项目、任务、版本和 Stripe 事件；R2 保存原图、私有音频和 MP4；Cloudflare Workflows 执行生成任务。
-- 工作台可用 Claude Opus 5.5 或 GPT-6.3 Astra 生成、改整片或改选中的镜头。主动选择保存在当前浏览器。切换历史版本时沿用该版本的模型，不覆盖新建偏好。两种模型采用相同的积分及单次生成规则，配音独立计费。
-- Worker 依据 `shared/models.ts` 校验模型。Claude 走 APIMart `/v1/messages`，Astra 走 `/v1/responses`。提示、原图和改稿时的上一版代码只提交到本次选定的接口。两者共用分镜及 Canvas 代码校验，不自动换模型或重试。未指定模型的新请求使用 `APIMART_MODEL`（默认 `claude-opus-5-5`）。
+- 工作台可用 Claude Opus 5.5、Claude Opus 5.6 或 GPT-6.3 Astra 生成、改整片或改选中的镜头。主动选择保存在当前浏览器。切换历史版本时沿用该版本的模型，不覆盖新建偏好。三种模型采用相同的积分及单次生成规则，配音独立计费。
+- Worker 依据 `shared/models.ts` 校验模型。两个 Opus 版本均走 APIMart `/v1/messages`，Astra 走 `/v1/responses`。提示、原图和改稿时的上一版代码只提交到本次选定的接口。三个模型共用分镜及 Canvas 代码校验，不自动换模型或重试。未指定模型的新请求使用 `APIMART_MODEL`（默认 `claude-opus-5-5`）。
 - 上传：`POST /api/assets` 校验文件后存入私有 R2；`GET /api/assets/:id` 按登录用户校验并返回原图。
 - 生成：`POST /api/jobs` 校验用户、项目、素材和幂等键，在 D1 同批记账/建 job，然后创建 Workflow。Workflow 读取图片后调用 APIMart，校验生成代码并保存 `versions`；Studio 轮询 `GET /api/jobs/:id`。
 - 预览：Studio 取回版本 HTML 和授权图片数据，将内容放入仅 `allow-scripts` 的 sandbox iframe。CSP 禁止网络请求，消息桥用窗口来源及随机 channel 校验。
@@ -77,9 +77,9 @@ npx wrangler d1 execute claudemotionvideo-db --remote --file=migrations/0011_cre
 
 ### 工作台模型选择
 
-已有 0011 的数据库无需迁移。创建 Astra 任务时预留 `version_g63_<摘要>`，历史版本和 Claude 任务沿用原 ID 格式。前缀与模型的对应关系永久保留。任务成功后 API 才返回 `versionId`，客户端只使用 API 的 `model` 字段识别模型。任务号、幂等键和计费流水沿用原规则。
+已有 0011 的数据库无需迁移。Opus 5.6 任务预留 `version_o56_<摘要>`，Astra 任务预留 `version_g63_<摘要>`。Opus 5.5 和早期版本沿用原 ID 格式。前缀与模型的对应关系永久保留。任务成功后 API 才返回 `versionId`，客户端只使用 API 的 `model` 字段识别模型。任务号、幂等键和计费流水沿用原规则。
 
-发布前确认项目的 APIMart 密钥允许调用两种模型。Worker、Workflow 和工作台一起发布。如需回滚到只支持 Claude 的版本，先确保没有排队或执行中的 Astra 任务。`npm test` 使用模拟响应，真实调用与费用须单独验证。
+发布前确认项目的 APIMart 密钥允许调用三种模型。Worker、Workflow 和工作台一起发布。如需回滚，先等旧版无法识别的模型任务全部结束。保留已上线的版本前缀映射，避免把旧版无法识别的历史记录标为 Opus 5.5。`npm test` 使用模拟响应，真实调用与费用须单独验证。
 
 ## 配置密钥
 

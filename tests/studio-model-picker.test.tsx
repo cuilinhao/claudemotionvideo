@@ -14,6 +14,11 @@ const legacy: Version = {
   createdAt: '2026-10-01', assetIds: [],
 };
 const astra: Version = { ...legacy, id: 'v2', model: 'gpt-6.3-astra', createdAt: '2026-10-02' };
+const opus56: Version = { ...legacy, id: 'v3', model: 'claude-opus-5-6', createdAt: '2026-10-03' };
+const alternatives = [
+  { id: 'claude-opus-5-6', label: 'Claude Opus 5.6', short: 'Opus 5.6' },
+  { id: 'gpt-6.3-astra', label: 'GPT-6.3 Astra', short: 'GPT-6.3 Astra' },
+] as const;
 const queued: Job = { id: 'job', projectId: 'p', model: 'gpt-6.3-astra', status: 'queued', progress: 'Queued' };
 
 let root: Root;
@@ -26,6 +31,11 @@ const button = (selector: string) => document.querySelector<HTMLButtonElement>(s
 const model = () => button('[aria-label^="Animation model:"]');
 const brief = () => document.querySelector<HTMLTextAreaElement>('#brief')!;
 const options = () => [...document.querySelectorAll<HTMLButtonElement>('.cmv-model-options button')];
+function option(label: string) {
+  const item = options().find(candidate => candidate.textContent?.trim() === label);
+  if (!item) throw new Error('Missing model option: ' + label);
+  return item;
+}
 const click = async (element: HTMLElement) => act(async () => { element.click(); });
 const press = async (element: HTMLElement, key: string) => act(async () => {
   element.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
@@ -85,12 +95,15 @@ it('defaults to Opus for unknown preferences and supports keyboard selection, ca
   await mount();
   expect(model().textContent).toContain('Opus 5.5');
   await press(model(), 'ArrowDown');
-  expect(document.activeElement).toBe(options()[0]);
-  expect(options()[0].getAttribute('aria-pressed')).toBe('true');
+  expect(options().map(item => item.textContent?.trim())).toEqual(['Claude Opus 5.5', 'Claude Opus 5.6', 'GPT-6.3 Astra']);
+  expect(document.activeElement).toBe(option('Claude Opus 5.5'));
+  expect(option('Claude Opus 5.5').getAttribute('aria-pressed')).toBe('true');
   expect(document.querySelector('.cmv-model-options')?.textContent).toContain('100 credits');
-  await press(options()[0], 'ArrowDown');
-  expect(document.activeElement).toBe(options()[1]);
-  await press(options()[1], 'Escape');
+  await press(option('Claude Opus 5.5'), 'ArrowDown');
+  expect(document.activeElement).toBe(option('Claude Opus 5.6'));
+  await press(option('Claude Opus 5.6'), 'ArrowDown');
+  expect(document.activeElement).toBe(option('GPT-6.3 Astra'));
+  await press(option('GPT-6.3 Astra'), 'Escape');
   expect(document.activeElement).toBe(model());
   expect(model().getAttribute('aria-expanded')).toBe('false');
   await typeBrief('Use a white logo');
@@ -98,7 +111,16 @@ it('defaults to Opus for unknown preferences and supports keyboard selection, ca
   expect(posts[0]).toMatchObject({ model: 'claude-opus-5-5', paymentType: 'credits' });
 });
 
-it('keeps prefilled text and a reference image on model change and failed submissions', async () => {
+it.each(alternatives)('restores the saved $label preference on a fresh visit', async ({ id, label, short }) => {
+  localStorage.setItem('cmv.studio.model', id);
+  await mount();
+  expect(model().textContent?.trim()).toBe(short);
+  await click(model());
+  expect(option(label).getAttribute('aria-pressed')).toBe('true');
+  expect(document.activeElement).toBe(option(label));
+});
+
+it.each(alternatives)('keeps prefilled text and a reference image on switching to $label and failed submissions', async ({ id, label, short }) => {
   await mount('/studio?prompt=Fade');
   const original = brief().value;
   vi.stubGlobal('FileReader', class {
@@ -112,74 +134,77 @@ it('keeps prefilled text and a reference image on model change and failed submis
   expect(model().disabled).toBe(false);
   await click(model());
   expect(document.querySelector('.cmv-model-options')?.textContent).toContain('160 credits');
-  await click(options()[1]);
+  await click(option(label));
   expect(brief().value).toBe(original);
   expect(document.activeElement).toBe(model());
-  expect(localStorage.getItem('cmv.studio.model')).toBe('gpt-6.3-astra');
+  expect(localStorage.getItem('cmv.studio.model')).toBe(id);
   await click(button('[aria-label=Send]'));
-  expect(posts[0]).toMatchObject({ model: 'gpt-6.3-astra', assetIds: ['img'], prompt: expect.stringContaining(original) });
+  expect(posts[0]).toMatchObject({ model: id, assetIds: ['img'], prompt: expect.stringContaining(original) });
   expect(brief().value).toBe(original);
-  expect(model().textContent).toContain('GPT-6.3 Astra');
+  expect(model().textContent?.trim()).toBe(short);
   expect(document.querySelector('[role="alert"]')?.textContent).toContain('Please try again');
 });
 
-it('preserves single-video pricing when changing models and restores text after a failed job', async () => {
+it.each(alternatives)('preserves single-video pricing for $label and restores text after a failed job', async ({ id, label, short }) => {
   await mount('/studio?view=new', 1);
   await typeBrief('Promo video');
   await click(model());
   expect(document.querySelector('.cmv-model-options')?.textContent).toContain('1 video generation');
-  await click(options()[1]);
+  await click(option(label));
   acceptRequest = true;
-  jobs = [queued];
-  status = { ...queued, status: 'failed', error: 'Could not finish' };
+  jobs = [{ ...queued, model: id }];
+  status = { ...queued, model: id, status: 'failed', error: 'Could not finish' };
   await click(button('[aria-label=Send]'));
-  expect(posts[0]).toMatchObject({ model: 'gpt-6.3-astra', paymentType: 'single_video' });
+  expect(posts[0]).toMatchObject({ model: id, paymentType: 'single_video' });
   expect(brief().value).toBe('Promo video');
   expect(model().disabled).toBe(false);
-  expect(model().textContent).toContain('GPT-6.3 Astra');
+  expect(model().textContent?.trim()).toBe(short);
 });
 
-it('keeps the submitted model while the new project has no readable version or job snapshot yet', async () => {
+it.each(alternatives)('keeps $label while the new project has no readable version or job snapshot yet', async ({ id, label, short }) => {
   await mount();
   await typeBrief('Animate my title');
   await click(model());
-  await click(options()[1]);
+  await click(option(label));
   acceptRequest = true;
   jobs = [];
-  status = { ...queued, status: 'running' };
+  status = { ...queued, model: id, status: 'running' };
   await click(button('[aria-label=Send]'));
-  expect(model().textContent).toContain('GPT-6.3 Astra');
+  expect(model().textContent?.trim()).toBe(short);
   expect(model().disabled).toBe(true);
   expect(posts).toHaveLength(1);
 });
 
-it('follows each version, keeps history intact on cross-model edits and remembers the last manual choice', async () => {
-  versions = [legacy, astra];
+it.each(alternatives)('follows history and remembers the manual choice of $label after a cross-model edit', async ({ id, label, short }) => {
+  versions = [legacy, astra, opus56];
   await mount('/studio/v/p', 2);
-  expect(model().textContent).toContain('GPT-6.3 Astra');
+  expect(model().textContent).toContain('Opus 5.6');
   expect(document.querySelector('.cmv-edit-cost')?.textContent).toBe('20 credits');
   await click(button('.ed-vtabs button'));
   expect(model().textContent).toContain('Opus 5.5');
   await typeBrief('Move the title');
   await click(model());
-  await click(options()[1]);
+  await click(option(label));
   await press(brief(), 'Enter');
-  expect(posts[0]).toMatchObject({ model: 'gpt-6.3-astra', projectId: 'p', versionId: 'v1', paymentType: 'credits' });
+  expect(posts[0]).toMatchObject({ model: id, projectId: 'p', versionId: 'v1', paymentType: 'credits' });
   expect([...document.querySelectorAll('.ws-turn .ed-chips')].map(x => x.textContent)).toEqual([
-    expect.stringContaining('Claude Opus 5.5'), expect.stringContaining('GPT-6.3 Astra'),
+    expect.stringContaining('Claude Opus 5.5'), expect.stringContaining('GPT-6.3 Astra'), expect.stringContaining('Claude Opus 5.6'),
   ]);
   await click(button('.ed-vtabs button:nth-child(2)'));
-  await click(button('.ed-vtabs button'));
-  await click(button('[aria-label="New video"]'));
   expect(model().textContent).toContain('GPT-6.3 Astra');
+  await click(button('.ed-vtabs button'));
+  expect(model().textContent).toContain('Opus 5.5');
+  await click(button('[aria-label="New video"]'));
+  expect(model().textContent?.trim()).toBe(short);
 });
 
-it('locks the restored model while an edit is running', async () => {
+it.each(alternatives)('locks the restored $label while an edit is running', async ({ id, short }) => {
   versions = [legacy];
-  jobs = [queued];
+  status = { ...queued, model: id };
+  jobs = [status];
   await mount('/studio/v/p');
   expect(model().disabled).toBe(true);
-  expect(model().textContent).toContain('GPT-6.3 Astra');
+  expect(model().textContent?.trim()).toBe(short);
   await click(model());
   expect(options()).toHaveLength(0);
 });
