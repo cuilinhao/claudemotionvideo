@@ -95,5 +95,12 @@
     "title": "Claude Motion Video — Listed on ToolPotion.ai",
     "rel": "noopener",
     "badge": { "src": "https://toolpotion.ai/badge/140904/listed-detailed-gradient.svg", "width": 250, "height": 54 }
+  },
+  {
+    "name": "Approved Tools",
+    "href": "https://approved.tools/cmotionvideo.com/?ref=badge",
+    "title": "Approved on approved.tools",
+    "rel": "noopener",
+    "badge": { "src": "https://approved.tools/badge/cmotionvideo.com.svg", "width": 200, "height": 54 }
   }
 ]
