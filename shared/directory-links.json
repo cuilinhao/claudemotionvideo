@@ -102,5 +102,12 @@
     "title": "Approved on approved.tools",
     "rel": "noopener",
     "badge": { "src": "https://approved.tools/badge/cmotionvideo.com.svg", "width": 200, "height": 54 }
+  },
+  {
+    "name": "NowFound",
+    "href": "https://nowfound.app/launch/claude-motion-video?utm_source=launch&utm_campaign=84688ck",
+    "title": "Claude Motion Video on NowFound",
+    "rel": "noopener",
+    "badge": { "src": "https://nowfound.app/badge/claude-motion-video.svg", "height": 32 }
   }
 ]
