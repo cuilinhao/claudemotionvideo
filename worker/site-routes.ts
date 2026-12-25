@@ -6,7 +6,7 @@ export const PUBLIC_PAGE_PATHS = new Set([
   '/effects/typewriter-cursor-animation', '/effects/stretch-slide-in-animation',
   '/effects/squash-and-stretch-animation', '/effects/outline-echo-effect',
   '/effects/decode-scramble-text-effect', '/effects/skewed-wipe-transition',
-  '/text-animation-generator', '/animated-title-generator',
+  '/text-animation-generator', '/animated-title-generator', '/3d-model-generator',
   '/', '/pricing', '/examples', '/effects', '/blogs', '/contact', '/terms', '/privacy', '/refunds',
   '/featured', '/opus-5-5-video-generator',
   '/blogs/opus-5-5-video-prompt-guide', '/blogs/opus-5-5-video-examples',

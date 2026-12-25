@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { allowedOrigin, createSession, digest, getSessionUser, hashPassword, rateLimit, SESSION_AGE, SESSION_COOKIE, verifyPassword } from './auth';
 import { ApiError } from './errors';
 import { createJob, jobInputSchema, modelForVersion, publicJob } from './jobs';
+import { model3dRoutes } from './model3d-jobs';
 import { billingEnabled, creditPackEnabled, singleVideoEnabled, createBillingPortal, createCheckout, createCreditPackCheckout, createSingleVideoCheckout, processStripeEvent, verifyStripeEvent } from './billing';
 import { requestPasswordReset, resetPassword } from './password-reset';
 import { consumeMagicLink, magicLinkInput, requestMagicLink } from './magic-link';
@@ -294,6 +295,7 @@ export function sniffImage(bytes: Uint8Array): string | null {
   return null;
 }
 app.route('/', audioRoutes);
+app.route('/', model3dRoutes);
 app.notFound(c => c.json({ error: 'Not found.', code: 'NOT_FOUND' }, 404));
 app.onError((error, c) => {
   if (error instanceof ApiError) return c.json({ error: error.message, code: error.code }, error.status);

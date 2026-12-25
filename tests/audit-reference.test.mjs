@@ -16,7 +16,7 @@ function auditFixture() {
   mkdirSync(path.join(root, 'shared'));
   cpSync('shared/astra-posts.json', path.join(root, 'shared/astra-posts.json'));
   cpSync('shared/directory-links.json', path.join(root, 'shared/directory-links.json'));
-  for (const relative of ['scripts/audit-reference.mjs', 'scripts/seo/effect-routes.mjs', 'scripts/seo/tool-content.mjs']) cpSync(relative, path.join(root, relative));
+  for (const relative of ['scripts/audit-reference.mjs', 'scripts/seo/effect-routes.mjs', 'scripts/seo/tool-content.mjs', 'scripts/seo/navigation.mjs', 'scripts/seo/shared.mjs']) cpSync(relative, path.join(root, relative));
   for (const route of [...PUBLIC_PAGE_PATHS, '/studio', '/my-videos', '/reset-password', '/sign-in', '/account', '/refund']) write(`dist${route === '/' ? '' : route}/index.html`, '<html><head></head><body>Fixture</body></html>');
   write('dist/404.html', '<html>Not found</html>');
   write('dist/reference-assets/poster.png', 'fixture');

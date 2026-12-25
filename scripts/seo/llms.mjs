@@ -1,3 +1,4 @@
+import {model3dPage} from './model3d.mjs';
 import {transformHome} from './home.mjs';
 import {effectContent} from './effect-content.mjs';
 import {effectRoutes} from './effect-routes.mjs';
@@ -15,6 +16,7 @@ export function generateLlmsFull(source) {
     if (!content) throw new Error(`Missing ${route.slug} in full corpus`);
     return `## ${route.h1}\n\n${origin}/effects/${route.slug}\n\n${content.description}\n\nThe prompt: ${content.prompt}`;
   }).join('\n\n');
-  const faq=readFaqs(html).map(({question,answer})=>`### ${question}\n\n${answer}`).join('\n\n');
-  return `# Claude Motion Video — complete text\n\nIndependent product. Not affiliated with Anthropic.\n\nSource: ${origin}/\n\n## Homepage\n\n${body}\n\n# Effect descriptions\n\n${effects}\n\n# Frequently asked questions\n\n${faq}\n`;
+  const formatFaqs = faqs => faqs.map(({question,answer})=>`### ${question}\n\n${answer}`).join('\n\n');
+  const faq = formatFaqs(readFaqs(html));
+  return `# Claude Motion Video — complete text\n\nIndependent product. Not affiliated with Anthropic.\n\nSource: ${origin}/\n\n## Homepage\n\n${body}\n\n# Effect descriptions\n\n${effects}\n\n# Frequently asked questions\n\n${faq}\n\n# ${model3dPage.h1}\n\n${origin}${model3dPage.path}\n\n${model3dPage.introduction}\n\n${formatFaqs(model3dPage.faqs)}\n`;
 }

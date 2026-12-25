@@ -9,6 +9,7 @@ export function AuthModal({ mode, onMode, onClose, onDone, callbackURL }: {
   onDone: (user: User) => void;
   callbackURL?: string;
 }) {
+  const modeling = /^\/3d-model-generator\/?$/.test(location.pathname);
   const dialog = useRef<HTMLDialogElement>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -92,7 +93,7 @@ export function AuthModal({ mode, onMode, onClose, onDone, callbackURL }: {
         </button>
         <span className="signin-mark" aria-hidden="true"><img src="/brand-icon.png" width="48" height="48" alt="" /></span>
         <p className="signin-title">{mode === "reset" ? "Choose a new password" : mode === "forgot" ? "Reset your password" : "Welcome to Claude Motion Video"}</p>
-        <p className="muted">{mode === "forgot" ? "Enter your email and we'll send you a password reset link." : mode === "reset" ? "Choose a new password for your account." : "Make videos with Claude Opus 5.5. Sign in to keep your credits and pick up where you left off."}</p>
+        <p className="muted">{mode === "forgot" ? "Enter your email and we'll send you a password reset link." : mode === "reset" ? "Choose a new password for your account." : modeling ? "Sign in to create a 3D model with Claude Opus 5.6 and save it to your account." : "Make videos with Claude Opus 5.5. Sign in to keep your credits and pick up where you left off."}</p>
         {googleEnabled && (mode === 'login' || mode === 'register') && <>
           <button type="button" className="btn signin-google" onClick={() => void signInWithGoogle()} disabled={busy}>
             <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true">
@@ -121,7 +122,7 @@ export function AuthModal({ mode, onMode, onClose, onDone, callbackURL }: {
         </div>
         <p className="signin-legal">By continuing, you agree to our <a href="/terms">Terms of Service</a> and <a href="/privacy">Privacy Policy</a>.</p>
       </div>
-      <div className="signin-media" aria-hidden="true"><video src="/reference-assets/media/signin.mp4" poster="/reference-assets/media/signin-poster.jpg" autoPlay muted loop playsInline /><span className="signin-tag">Made with Opus 5.5</span></div>
+      <div className="signin-media" aria-hidden="true">{modeling ? <img src="/og/3d-model-generator.png" alt="" style={{width:"100%",height:"100%",objectFit:"contain",background:"#e9ece8"}}/> : <><video src="/reference-assets/media/signin.mp4" poster="/reference-assets/media/signin-poster.jpg" autoPlay muted loop playsInline /><span className="signin-tag">Made with Opus 5.5</span></>}</div>
     </div>
   </dialog>;
 }

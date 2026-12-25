@@ -2,6 +2,7 @@ import type { WorkflowStep } from 'cloudflare:workers';
 import { generateAnimation } from './ai';
 import { refundJob } from './credits';
 import { completeJob, modelForVersion } from './jobs';
+import { executeModel3d, MODEL3D_PREFIX, recoverStaleModels } from './model3d-jobs';
 import type { AssetRow, Env, JobRow, VersionRow } from './types';
 
 function toBase64(bytes: Uint8Array) {
@@ -11,6 +12,7 @@ function toBase64(bytes: Uint8Array) {
 }
 
 export async function executeGeneration(env: Env, step: Pick<WorkflowStep, 'do'>, jobId: string, generate: typeof generateAnimation = generateAnimation) {
+  if (jobId.startsWith(MODEL3D_PREFIX)) return executeModel3d(env, step, jobId);
   try {
     const job = await step.do('Start generation', async () => {
       return env.DB.prepare("UPDATE jobs SET status='running',progress='Planning your animation',updated_at=? WHERE id=? AND status='queued' RETURNING *")
@@ -61,4 +63,5 @@ export async function recoverStaleJobs(env: Env) {
     try { const instance = await env.GENERATION.get(job.id); await instance.terminate(); } catch { /* Missing/failed workflows still need refunds. */ }
     await refundJob(env.DB, job.id, 'Generation timed out. Your credits or purchased generation were returned. Please try again.');
   }
+  await recoverStaleModels(env, cutoff);
 }

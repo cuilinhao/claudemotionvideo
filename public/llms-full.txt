@@ -62,7 +62,7 @@ Your selected model returns a storyboard and animation code, which your browser 
 
 Ask for changes in plain words, select a shot to focus the edit, compare saved versions, and download a 1080p MP4.
 
-Explore the text animation generator → Create animated titles and intros → 04 · Effects
+Explore the text animation generator → Create animated titles and intros → Build a 3D model from text → 04 · Effects
 
 Animated text and title effects you can ask for
 
@@ -319,3 +319,29 @@ Choose Claude Opus 5.5, Claude Opus 5.6, or GPT-6.3 Astra in Studio. You can swi
 ### Can I use the motion graphics commercially?
 
 Yes. Everything you make on Claude Motion Video is yours to use, including in ads and client work.
+
+# 3D Model Generator
+
+https://cmotionvideo.com/3d-model-generator
+
+Describe a product or piece of furniture to Claude Opus 5.6. Rotate your model, adjust its colors and size, then download a GLB or a 360° video.
+
+### What can I make from a text prompt?
+
+Start with a single object, such as a lounge chair, a desk lamp or a bottle. Describe the shape, materials and how the parts fit together. This tool works best for stylized products, furniture and small low-poly scenes. Check dimensions and geometry separately before fabrication or 3D printing.
+
+### Can I change the colors and size for free?
+
+Yes. Rotate the sample, change a material color or scale the whole model while keeping its proportions. These edits run in your browser and use no credits. Downloading the GLB is free too.
+
+### When do I need credits?
+
+Generating a new 3D model with AI costs 60 credits. Each AI edit to a saved design costs 60 credits. You see the cost before you submit. If generation or an AI edit fails, we return your credits. A single-video pass covers a video in Studio and cannot be used for 3D models.
+
+### How do I open the model in Blender?
+
+Download the GLB. In Blender, choose File → Import → glTF 2.0 and select your file. The model keeps its 3D parts and materials, so you can inspect the back, adjust the lighting or place it in a scene.
+
+### Can I export a 360° MP4?
+
+Yes, if your browser and device support H.264 video encoding through WebCodecs. The MP4 shows one full rotation of the model. If video export is unavailable, you can still download the GLB.

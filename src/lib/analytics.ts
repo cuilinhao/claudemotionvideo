@@ -12,6 +12,7 @@ declare global {
 const productionHosts = new Set(['cmotionvideo.com', 'www.cmotionvideo.com']);
 const pageTitles = new Map([
   ['/', 'Text Animation Generator'],
+  ['/3d-model-generator', '3D Model Generator'],
   ['/text-animation-generator', 'Text Animation Generator'],
   ['/animated-title-generator', 'Animated Title Generator'],
   ['/effects/letter-drop-animation', 'Letter Drop Animation'],

@@ -10,12 +10,19 @@ Independent product. Not affiliated with Anthropic.
 - Homepage / text animation generator: https://cmotionvideo.com/
 - Animated text animation tool: https://cmotionvideo.com/text-animation-generator
 - Animated title generator: https://cmotionvideo.com/animated-title-generator
+- 3D model generator with Claude Opus 5.6: https://cmotionvideo.com/3d-model-generator
 - Examples (470+ real clips with prompts): https://cmotionvideo.com/examples
 - Effects library: https://cmotionvideo.com/effects
 - Video prompt case studies and guides: https://cmotionvideo.com/blogs
 - Pricing: https://cmotionvideo.com/pricing
 
-## Specs
+## 3D models
+- Generating a new model or editing a saved design with AI costs 60 credits
+  per request. Failed AI requests are refunded. Single-video passes do not apply.
+- Rotate, recolor, scale and download GLB files for free. Export 360° MP4
+  where H.264 encoding through WebCodecs is available.
+
+## Studio video specs
 - Max clip length: 30 seconds
 - Aspect ratios: 16:9, 9:16, 1:1
 - Export: 1080p MP4

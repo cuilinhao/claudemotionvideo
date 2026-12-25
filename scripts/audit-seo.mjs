@@ -2,7 +2,8 @@ import {readFile} from 'node:fs/promises';
 import {PUBLIC_PAGE_PATHS} from '../worker/site-routes.ts';
 import {toolPages} from './seo/tool-content.mjs';
 import {effectRoutes} from './seo/effect-routes.mjs';
-import {origin,plainText} from './seo/shared.mjs';
+import {origin,plainText,readFaqs} from './seo/shared.mjs';
+import {model3dPage} from './seo/model3d.mjs';
 const base=new URL(process.argv[2] || 'http://127.0.0.1:8790');
 const failures=[];
 const require=(condition,message)=>{if(!condition) failures.push(message);};
@@ -13,6 +14,20 @@ const reports=await Promise.all([...PUBLIC_PAGE_PATHS].map(async path=>{
   require(!/noindex/i.test(response.headers.get('X-Robots-Tag') || ''),`${path}: unexpected noindex`);
   require(body.includes(`rel="canonical" href="${origin+path}"`),`${path}: incorrect canonical`);
   const schemas=[...body.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(m=>{try{return JSON.parse(m[1]);}catch{failures.push(`${path}: invalid JSON-LD`);return {};}});
+  if (path === model3dPage.path) {
+    const app = schemas.find(s => s['@type'] === 'WebApplication');
+    const crumbs = schemas.find(s => s['@type'] === 'BreadcrumbList');
+    const faq = schemas.find(s => s['@type'] === 'FAQPage');
+    require(app?.url === origin + path && app?.name === model3dPage.h1, 'Incorrect 3D generator schema');
+    require(crumbs?.itemListElement?.at(-1)?.item === origin + path, 'Incorrect 3D breadcrumb');
+    require(body.includes('<h1>' + model3dPage.h1 + '</h1>') && body.includes('id="cmv-model3d"'), 'Missing 3D heading or app mount');
+    const visible = readFaqs(body);
+    require(visible.length === model3dPage.faqs.length && JSON.stringify(visible) === JSON.stringify(model3dPage.faqs) && visible.length === faq?.mainEntity?.length && visible.every(({question,answer}, i) =>
+      question === faq.mainEntity[i]?.name && answer === faq.mainEntity[i]?.acceptedAnswer?.text), '3D FAQ markup differs from visible text');
+  }
+  if (['/', '/opus-5-5-video-generator', ...toolPages.map(p => p.path)].includes(path)) {
+    require(body.includes('href="' + model3dPage.path + '"'), path + ': missing link to 3D generator');
+  }
   return {path,status:response.status,title:plainText(body.match(/<title>(.*?)<\/title>/)?.[1] || ''),schemas:schemas.map(s=>s['@type']),body};
 }));
 const sitemap=await get('/sitemap.xml');
@@ -20,10 +35,10 @@ const locations=[...sitemap.body.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>new URL(
 require(JSON.stringify(locations.sort())===JSON.stringify([...PUBLIC_PAGE_PATHS].sort()),'Sitemap must contain exactly the public routes');
 require([...sitemap.body.matchAll(/<lastmod>/g)].length===PUBLIC_PAGE_PATHS.size,'Sitemap must date every route');
 const texts=[];
-for(const path of ['/llms.txt','/llms-full.txt']){const {response,body}=await get(path);require(response.status===200 && /^text\/plain/.test(response.headers.get('content-type') || ''),`${path}: must return 200 text/plain`);texts.push({path,status:response.status,contentType:response.headers.get('content-type'),bytes:Buffer.byteLength(body)});}
+for(const path of ['/llms.txt','/llms-full.txt']){const {response,body}=await get(path);require(response.status===200 && /^text\/plain/.test(response.headers.get('content-type') || ''),`${path}: must return 200 text/plain`);require(body.includes(origin+model3dPage.path),path+': missing 3D tool URL');texts.push({path,status:response.status,contentType:response.headers.get('content-type'),bytes:Buffer.byteLength(body)});}
 const robots=await get('/robots.txt');
 require(robots.body===await readFile(new URL('../public/robots.txt',import.meta.url),'utf8'),'robots.txt differs from source');
-const paths=['/',...toolPages.map(x=>x.path),...effectRoutes.map(x=>'/effects/'+x.slug)];
+const paths=['/',model3dPage.path,...toolPages.map(x=>x.path),...effectRoutes.map(x=>'/effects/'+x.slug)];
 const images=[];
 const links=new Set();
 for(const path of paths){

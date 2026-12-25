@@ -75,6 +75,14 @@ npx wrangler d1 execute claudemotionvideo-db --remote --file=migrations/0011_cre
 
 `--remote` 会写入真实 D1；仅在目标数据库和执行窗口确认后使用。D1 binding 名称为 `DB`，R2 binding 为 `BUCKET`，Workflow binding 为 `GENERATION`，详见 `wrangler.jsonc`。
 
+### 3D 建模内页
+
+`/3d-model-generator` 使用独立的 Opus 5.6 文本建模流程。已有 0011 的数据库须先核对目标并在副本演练，再应用 `migrations/0012_model3d.sql` 新增任务表及索引，最后部署 Worker。全新空库已经包含新表。发布后先看匿名访问、登录、三款示例、GLB 和 360° MP4，再核对账本。不要把临时预览版本部署到生产。回退前核查在途 3D 任务，保留新表和扣款、退款流水。
+
+- `POST /api/models3d` 接收 3–800 字符的 prompt、idempotencyKey 和可选 previousId。只可引用本人的已完成设计。相同请求复用幂等键，输入变更使用新键。工作流对每笔任务最多调用一次模型，失败按实际积分来源退回。新建和 AI 改稿各 60 分，不使用单视频券。
+- `GET /api/models3d` 返回本人最近 30 次任务，`GET /api/models3d/:id` 查询单项。改稿使用保存的原始版本。服务端只保存通过结构检查的几何与材质数据。浏览器在本地改色、调整比例、生成 GLB 和 8 秒无声 MP4，不额外收费。视频导出需要支持 H.264 的 WebCodecs，预览需要 WebGL 2。
+- 三款示例的原始请求与场景在 `src/lib/model3d-samples.json`。模型适合概念展示，细部可能有间隙或穿插，未验证可制造性。
+
 ### 工作台模型选择
 
 已有 0011 的数据库无需迁移。Opus 5.6 任务预留 `version_o56_<摘要>`，Astra 任务预留 `version_g63_<摘要>`。Opus 5.5 和早期版本沿用原 ID 格式。前缀与模型的对应关系永久保留。任务成功后 API 才返回 `versionId`，客户端只使用 API 的 `model` 字段识别模型。任务号、幂等键和计费流水沿用原规则。
@@ -185,7 +193,7 @@ npm run deploy
 - `scripts/seo/home.mjs` 从 `src/lib/content.ts` 读取真实 Starter / Max 月价，并从可见 FAQ 和步骤构建 JSON-LD。新工具页的结构化数据与可见正文使用同一份内容。
 - `scripts/seo/effect-content.mjs` 保存原样提示词、社区案例、作者链接和核实过的原帖日期。相关案例与精确效果预览有明确区分。外部视频 CDN 可用性需要定期人工复核。
 - `public/llms.txt` 是简版入口；`public/llms-full.txt` 在构建时从首页英文正文、八个效果说明与八条 FAQ 重新生成。第三方用户案例卡片的原始投稿不混入产品正文语料。
-- `public/og/` 的 11 张 PNG 随普通构建复制到 `dist/`。更新标题后可运行 `node scripts/generate-og.mjs`；需本地 Chrome/Chromium，可用 `CHROME_PATH` 指定。脚本使用现有字体，不新增依赖，也不属于部署构建步骤。
+- `public/og/` 的 12 张 PNG 随普通构建复制到 `dist/`。更新标题后可运行 `node scripts/generate-og.mjs`；需本地 Chrome/Chromium，可用 `CHROME_PATH` 指定。脚本使用现有字体，不新增依赖，也不属于部署构建步骤。
 - `public/sitemap.xml` 列出 25 个 URL；内容更新时维护对应 `lastmod`。首页、pricing、examples、effects 为 weekly，其余为 monthly。`robots.txt` 保持原样。
 
 复验：

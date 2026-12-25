@@ -10,7 +10,8 @@ import { effectRoutes } from './seo/effect-routes.mjs';
 import { effectContent } from './seo/effect-content.mjs';
 import { renderEffectPage } from './seo/effect-pages.mjs';
 import { generateLlmsFull } from './seo/llms.mjs';
-import { linkLibraryTool } from './seo/navigation.mjs';
+import { linkLibraryTool, linkVideoModelTool } from './seo/navigation.mjs';
+import { model3dPage, renderModel3dPage } from './seo/model3d.mjs';
 import { issues, index } from './blog/issues.mjs';
 import { renderBlog, renderIssue } from './blog/render.mjs';
 import { fileURLToPath } from 'node:url';
@@ -107,7 +108,10 @@ async function build() {
     }
     const destination = path.join(dist, route);
     await mkdir(path.dirname(destination), { recursive: true });
-    const output = route === 'index.html' ? transformHome(html) : ['examples/index.html', 'effects/index.html'].includes(route) ? linkLibraryTool(html) : html;
+    let output = html;
+    if (route === 'index.html') output = transformHome(html);
+    if (route === 'opus-5-5-video-generator/index.html') output = linkVideoModelTool(html);
+    if (['examples/index.html', 'effects/index.html'].includes(route)) output = linkLibraryTool(html);
     if (route === 'blogs/index.html') {
       for (const issue of issues) {
         const folder = path.join(dist, issue.path.slice(1));
@@ -121,6 +125,10 @@ async function build() {
   }
 
   const homepageSource = await readFile(path.join(templates, 'index.html'), 'utf8');
+  const modelFolder = path.join(dist, model3dPage.path.slice(1));
+  await mkdir(modelFolder, { recursive: true });
+  await writeFile(path.join(modelFolder, 'index.html'), injectAppTags(renderModel3dPage(homepageSource), tags));
+
   for (const page of toolPages) {
     const destination = path.join(dist, page.path.slice(1), 'index.html');
     await mkdir(path.dirname(destination), { recursive: true });
@@ -143,7 +151,7 @@ async function build() {
   await mkdir(path.dirname(alias), { recursive: true });
   await writeFile(alias, '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/refunds"><link rel="canonical" href="https://cmotionvideo.com/refunds"><title>Redirecting…</title></head><body><p>Redirecting to <a href="/refunds">Refund Policy</a>.</p><script>location.replace("/refunds"+location.search+location.hash)</script></body></html>\n');
   await unlink(referenceEntry);
-  console.log(`Built ${staticRoutes.length} reference pages, ${issues.length} Astra posts, ${toolPages.length} tool pages, ${effectRoutes.length} effect pages, ${appRoutes.length} React route shells, and /refund redirect.`);
+  console.log(`Built ${staticRoutes.length} reference pages, ${issues.length} Astra posts, ${toolPages.length + 1} tool pages, ${effectRoutes.length} effect pages, ${appRoutes.length} React route shells, and /refund redirect.`);
 }
 
 build().catch((error) => {

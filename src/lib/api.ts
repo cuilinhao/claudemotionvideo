@@ -52,7 +52,7 @@ export class ApiRequestError extends Error {
   }
 }
 
-async function request<T>(url: string, init: RequestInit = {}): Promise<T> {
+export async function request<T>(url: string, init: RequestInit = {}): Promise<T> {
   const response = await fetch(url, { credentials: "same-origin", ...init });
   if (!response.ok) {
     let message = `Request failed (${response.status})`;

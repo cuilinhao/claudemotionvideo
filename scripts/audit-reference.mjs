@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { effectRoutes } from './seo/effect-routes.mjs';
 import { toolPages } from './seo/tool-content.mjs';
+import { model3dPath } from './seo/navigation.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
@@ -10,7 +11,7 @@ const directoryLinks = JSON.parse(await readFile(path.join(root, 'shared/directo
 const badges = new Set(directoryLinks.flatMap(link => link.badge ? [link.badge.src] : []));
 const astraPaths = new Set(JSON.parse(await readFile(path.join(root, 'shared/astra-posts.json'), 'utf8')).map(post => post.path));
 const expectedStaticRoutes = [
-  ...astraPaths,
+  ...astraPaths, model3dPath,
   '/', '/pricing', '/blogs', '/terms', '/privacy', '/opus-5-5-video-generator',
   '/examples', '/effects', '/featured', '/contact', '/refunds',
   '/blogs/opus-5-5-video-prompt-guide', '/blogs/opus-5-5-video-examples',
@@ -210,6 +211,7 @@ async function checkRouteSet() {
 async function checkProductCopy() {
   const pages = [
     ['/', 'index.html'],
+    [model3dPath, model3dPath.slice(1) + '/index.html'],
     ['/pricing', 'pricing/index.html'],
     ['/refunds', 'refunds/index.html'],
     ['/privacy', 'privacy/index.html'],

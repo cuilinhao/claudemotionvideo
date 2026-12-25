@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createPortal } from 'react-dom';
 import { AuthModal } from './AuthModal';
@@ -10,6 +10,7 @@ import { initPvuv, trackPageView } from './lib/analytics';
 import './fidelity-shared.css';
 import './motion-theme.css';
 
+const Model3d = lazy(() => import('./Model3d'));
 type Checkout = {plan: Plan; interval: 'month' | 'year'} | 'single-video' | 'credit-pack';
 const checkoutCallback = (choice: Checkout) => typeof choice === 'string' ? `/pricing?checkout=${choice}` : `/pricing?checkout=${choice.plan}&interval=${choice.interval}`;
 
@@ -137,8 +138,12 @@ function ReferenceApp() {
       if (epoch === authEpoch.current) logoutPending.current = false;
     }
   }
+  const model3d = document.getElementById('cmv-model3d');
   const account=document.getElementById('cmv-account'),support=document.getElementById('cmv-support');
   return <>
+    {model3d && createPortal(<Suspense fallback={<p role="status">Opening the 3D workbench…</p>}>
+      <Model3d key={user?.id ?? 'guest'} user={user} signIn={() => setAuth('login')} refresh={refresh} />
+    </Suspense>, model3d)}
     {account && createPortal(<AccountMenu user={user} onAuth={() => setAuth('login')} onLogout={() => void logout()} />, account)}
     {support && createPortal(<SupportChat user={user} />, support)}
     {auth && <AuthModal mode={auth} onMode={setAuth} onClose={() => { setAuth(null); setPending(null); }}

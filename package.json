@@ -23,6 +23,7 @@
     "react-dom": "^19.2.0",
     "react-router-dom": "^7.9.0",
     "stripe": "^23.0.0",
+    "three": "0.188.0",
     "zod": "^4.1.0"
   },
   "devDependencies": {
@@ -30,6 +31,7 @@
     "@types/node": "^24.0.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
+    "@types/three": "0.188.0",
     "@vitejs/plugin-react": "^5.0.0",
     "jsdom": "^29.1.1",
     "typescript": "^5.9.0",
