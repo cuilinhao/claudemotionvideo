@@ -88,5 +88,12 @@
     "name": "AI Tools for Marketers",
     "href": "https://aitoolsmarketer.com/",
     "rel": "nofollow noopener"
+  },
+  {
+    "name": "ToolPotion",
+    "href": "https://toolpotion.ai/en/ai-apps/claude-motion-video?utm_source=toolpotion&utm_medium=badge&utm_campaign=listed",
+    "title": "Claude Motion Video — Listed on ToolPotion.ai",
+    "rel": "noopener",
+    "badge": { "src": "https://toolpotion.ai/badge/140904/listed-detailed-gradient.svg", "width": 250, "height": 54 }
   }
 ]
