@@ -4,6 +4,7 @@ import { recoverStaleJobs } from './workflow-runner';
 import { recoverStaleSpeech } from './audio';
 import type { Env } from './types';
 import { applyPageSeo } from './seo';
+import { serveExampleVideo } from './model3d-video';
 import { siteAssetPath } from './site-routes';
 export { GenerationWorkflow } from './workflow';
 
@@ -20,7 +21,10 @@ export default {
     }
     const assetUrl = new URL(url);
     assetUrl.pathname = siteAssetPath(url.pathname);
-    const response = await applyPageSeo(await env.ASSETS.fetch(new Request(assetUrl, request)), url);
+    const asset = await env.ASSETS.fetch(new Request(assetUrl, request));
+    const response = /^\/model3d\/examples\/[a-z0-9-]+\.mp4$/.test(url.pathname)
+      ? await serveExampleVideo(request, asset)
+      : await applyPageSeo(asset, url);
     const headers = new Headers(response.headers);
     headers.set('X-Content-Type-Options', 'nosniff');
     headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');

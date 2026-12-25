@@ -3,7 +3,7 @@ import {PUBLIC_PAGE_PATHS} from '../worker/site-routes.ts';
 import {toolPages} from './seo/tool-content.mjs';
 import {effectRoutes} from './seo/effect-routes.mjs';
 import {origin,plainText,readFaqs} from './seo/shared.mjs';
-import {model3dPage} from './seo/model3d.mjs';
+import {model3dPage,modelExamples} from './seo/model3d-content.mjs';
 const base=new URL(process.argv[2] || 'http://127.0.0.1:8790');
 const failures=[];
 const require=(condition,message)=>{if(!condition) failures.push(message);};
@@ -21,12 +21,21 @@ const reports=await Promise.all([...PUBLIC_PAGE_PATHS].map(async path=>{
     require(app?.url === origin + path && app?.name === model3dPage.h1, 'Incorrect 3D generator schema');
     require(crumbs?.itemListElement?.at(-1)?.item === origin + path, 'Incorrect 3D breadcrumb');
     require(body.includes('<h1>' + model3dPage.h1 + '</h1>') && body.includes('id="cmv-model3d"'), 'Missing 3D heading or app mount');
+    const content = body.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] || '';
+    for (const { id, prompt, count, glb, video, poster } of modelExamples) {
+      const card = content.split('<article id="' + id + '">')[1]?.split('</article>')[0] || '';
+      const text = plainText(card);
+      require(text.includes(prompt) && text.includes(count + ' parts'), 'Missing 3D prompt or part count for ' + id);
+      for (const url of [glb, video, poster]) require(card.includes('href="' + url + '"'), 'Missing 3D file link ' + url);
+    }
+    for (const [,hash] of content.matchAll(/href="#([^"]+)"/g)) require(content.includes('id="' + hash + '"'), 'Broken 3D anchor ' + hash);
     const visible = readFaqs(body);
-    require(visible.length === model3dPage.faqs.length && JSON.stringify(visible) === JSON.stringify(model3dPage.faqs) && visible.length === faq?.mainEntity?.length && visible.every(({question,answer}, i) =>
+    require(visible.length === model3dPage.faqs.length && JSON.stringify(visible) === JSON.stringify(model3dPage.faqs.map(({question,answer})=>({question,answer}))) && visible.length === faq?.mainEntity?.length && visible.every(({question,answer}, i) =>
       question === faq.mainEntity[i]?.name && answer === faq.mainEntity[i]?.acceptedAnswer?.text), '3D FAQ markup differs from visible text');
   }
-  if (['/', '/opus-5-5-video-generator', ...toolPages.map(p => p.path)].includes(path)) {
-    require(body.includes('href="' + model3dPage.path + '"'), path + ': missing link to 3D generator');
+  if (['/', '/pricing', '/opus-5-5-video-generator', ...toolPages.map(p => p.path)].includes(path)) {
+    const main = body.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] || '';
+    require(main.includes('href="' + model3dPage.path + '"'), path + ': missing body link to 3D generator');
   }
   return {path,status:response.status,title:plainText(body.match(/<title>(.*?)<\/title>/)?.[1] || ''),schemas:schemas.map(s=>s['@type']),body};
 }));
@@ -55,7 +64,7 @@ for(const path of paths){
     const url=new URL(href,base);links.add(url.pathname);
   }
 }
-const linkResults=await Promise.all([...links].map(async path=>{const response=await fetch(new URL(path,base),{signal:AbortSignal.timeout(20000)});require(response.status!==404,`Broken internal link: ${path}`);return {path,status:response.status};}));
+const linkResults=await Promise.all([...links].map(async path=>{const response=await fetch(new URL(path,base),{signal:AbortSignal.timeout(20000)});require(path.startsWith('/model3d/examples/') ? response.status === 200 : response.status !== 404,`Broken internal link: ${path}`);await response.body?.cancel();return {path,status:response.status};}));
 const missing=await get('/effects/not-a-real-effect');require(missing.response.status===404,'Unknown effects must remain 404');
 const result={base:base.origin,date:new Date().toISOString(),pages:reports.map(({body,...report})=>report),texts,images,internalLinks:linkResults,robotsUnchanged:robots.body===await readFile(new URL('../public/robots.txt',import.meta.url),'utf8'),unknownRouteStatus:missing.response.status,failures};
 console.log(JSON.stringify(result,null,2));if(failures.length) process.exitCode=1;

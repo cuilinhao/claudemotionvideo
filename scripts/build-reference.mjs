@@ -12,6 +12,7 @@ import { renderEffectPage } from './seo/effect-pages.mjs';
 import { generateLlmsFull } from './seo/llms.mjs';
 import { linkLibraryTool, linkVideoModelTool } from './seo/navigation.mjs';
 import { model3dPage, renderModel3dPage } from './seo/model3d.mjs';
+import { linkModelPricing } from './seo/model3d-pricing.mjs';
 import { issues, index } from './blog/issues.mjs';
 import { renderBlog, renderIssue } from './blog/render.mjs';
 import { fileURLToPath } from 'node:url';
@@ -110,6 +111,7 @@ async function build() {
     await mkdir(path.dirname(destination), { recursive: true });
     let output = html;
     if (route === 'index.html') output = transformHome(html);
+    if (route === 'pricing/index.html') output = linkModelPricing(html);
     if (route === 'opus-5-5-video-generator/index.html') output = linkVideoModelTool(html);
     if (['examples/index.html', 'effects/index.html'].includes(route)) output = linkLibraryTool(html);
     if (route === 'blogs/index.html') {

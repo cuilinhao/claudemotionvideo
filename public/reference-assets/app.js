@@ -6,7 +6,8 @@
   const dropHash = () => {
     if (!location.hash) return;
     const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-    if (!target) return;
+    // 3D 案例和说明可被逐段引用，复制地址时要保留对应锚点。
+    if (!target || target.closest(".model3d-page")) return;
     target.scrollIntoView({ behavior: "smooth", block: "start" });
     history.replaceState(history.state, "", location.pathname + location.search);
   };

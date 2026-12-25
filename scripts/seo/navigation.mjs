@@ -22,7 +22,7 @@ export function socialImage(html, slug, label) {
 }
 export function linkHomeTools(html) {
   html = linkModelNavigation(html);
-  const links=`<div class="seo-home-links"><a href="/text-animation-generator">Explore the text animation generator →</a><a href="/animated-title-generator">Create animated titles and intros →</a><a href="${model3dPath}">Build a 3D model from text →</a></div>`;
+  const links=`<div class="seo-home-links"><a href="/text-animation-generator">Explore the text animation generator →</a><a href="/animated-title-generator">Create animated titles and intros →</a><a href="${model3dPath}">3D model generator (GLB)</a></div>`;
   if(!html.includes('class="seo-home-links"')) html=html.replace(/(<section\b[^>]*id="how"[^>]*>[\s\S]*?<\/section>)/,`$1${links}`);
   if(!html.includes('href="/seo.css"')) html=html.replace('</head>','<link rel="stylesheet" href="/seo.css"></head>');
   return html;

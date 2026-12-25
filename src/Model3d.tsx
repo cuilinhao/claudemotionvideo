@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ArrowUpRight, LoaderCircle } from 'lucide-react';
 import { MODEL3D_COST, parseScene, type Model3dJob } from '../shared/model3d';
 import { ApiRequestError, request, type User } from './lib/api';
@@ -48,6 +49,12 @@ export default function Model3d({ user, signIn, refresh }: Props) {
     setEditing(true);
     setPrompt('');
     setError('');
+  }, []);
+
+  useEffect(() => {
+    // 直接打开案例链接时，工作台异步加载后会撑高页面，按实际高度重新定位一次。
+    const target = document.getElementById(location.hash.slice(1));
+    if (target?.closest('.model3d-page')) target.scrollIntoView?.({ block: 'start', behavior: 'instant' });
   }, []);
 
   useEffect(() => {
@@ -136,9 +143,19 @@ export default function Model3d({ user, signIn, refresh }: Props) {
   }
 
   return <>
+    {samples.map((item, i) => {
+      const target = document.querySelector(`[data-model-example="${item.id}"]`);
+      if (!target) return null;
+      return createPortal(<button type="button" disabled={locked} aria-label={'Try ' + item.name + ' in the viewer'} onClick={() => {
+        choose(i);
+        const viewer = document.getElementById('cmv-model3d');
+        viewer?.scrollIntoView?.({ block: 'start' });
+        viewer?.focus({ preventScroll: true });
+      }}>Try sample</button>, target, item.id);
+    })}
     <div className="m3-workbench">
       <div className="m3-input">
-        <h2>Try a sample</h2>
+        <h2>Try {samples.length} free samples</h2>
         <div className="m3-samples">{samples.map((item, i) =>
           <button type="button" key={item.id} aria-pressed={!design && index === i} disabled={locked} onClick={() => choose(i)}>
             <img src={'/model3d/' + item.id + '.png'} alt="" width="192" height="160" />{item.name}

@@ -62,7 +62,7 @@ Your selected model returns a storyboard and animation code, which your browser 
 
 Ask for changes in plain words, select a shot to focus the edit, compare saved versions, and download a 1080p MP4.
 
-Explore the text animation generator → Create animated titles and intros → Build a 3D model from text → 04 · Effects
+Explore the text animation generator → Create animated titles and intros → 3D model generator (GLB) 04 · Effects
 
 Animated text and title effects you can ask for
 
@@ -324,24 +324,66 @@ Yes. Everything you make on Claude Motion Video is yours to use, including in ad
 
 https://cmotionvideo.com/3d-model-generator
 
-Describe a product or piece of furniture to Claude Opus 5.6. Rotate your model, adjust its colors and size, then download a GLB or a 360° video.
+Describe an object to Claude Opus 5.6. Rotate the model in your browser, change its colors and size, then download a GLB or an 8-second MP4.
 
-### What can I make from a text prompt?
+### Oak lounge chair (16 parts)
 
-Start with a single object, such as a lounge chair, a desk lamp or a bottle. Describe the shape, materials and how the parts fit together. This tool works best for stylized products, furniture and small low-poly scenes. Check dimensions and geometry separately before fabrication or 3D printing.
+https://cmotionvideo.com/3d-model-generator#chair
 
-### Can I change the colors and size for free?
+A low-poly lounge chair with a deep forest green cushion, curved oak arms and four tapered legs. Mid-century Scandinavian, reclining upholstered back, contrasting piping and brass feet.
 
-Yes. Rotate the sample, change a material color or scale the whole model while keeping its proportions. These edits run in your browser and use no credits. Downloading the GLB is free too.
+The seat and back share one green fabric. Change that color to update both cushions while keeping the oak arms.
 
-### When do I need credits?
+[GLB](https://cmotionvideo.com/model3d/examples/chair.glb) · [Blender render](https://cmotionvideo.com/model3d/examples/chair.jpg) · [8-second MP4](https://cmotionvideo.com/model3d/examples/chair.mp4)
 
-Generating a new 3D model with AI costs 60 credits. Each AI edit to a saved design costs 60 credits. You see the cost before you submit. If generation or an AI edit fails, we return your credits. A single-video pass covers a video in Studio and cannot be used for 3D models.
+### Cobalt perfume bottle (23 parts)
 
-### How do I open the model in Blender?
+https://cmotionvideo.com/3d-model-generator#bottle
 
-Download the GLB. In Blender, choose File → Import → glTF 2.0 and select your file. The model keeps its 3D parts and materials, so you can inspect the back, adjust the lighting or place it in a scene.
+A stylized premium cobalt blue perfume bottle with a golden collar, a layered cap and a small cream rounded plaque with a raised geometric sun emblem. Rounded rectangular, elegant designer proportions.
 
-### Can I export a 360° MP4?
+The gold sun is built from a disc and eight separate rays. Turn the bottle sideways to see the relief.
 
-Yes, if your browser and device support H.264 video encoding through WebCodecs. The MP4 shows one full rotation of the model. If video export is unavailable, you can still download the GLB.
+[GLB](https://cmotionvideo.com/model3d/examples/bottle.glb) · [Blender render](https://cmotionvideo.com/model3d/examples/bottle.jpg) · [8-second MP4](https://cmotionvideo.com/model3d/examples/bottle.mp4)
+
+### Lighthouse island (35 parts)
+
+https://cmotionvideo.com/3d-model-generator#island
+
+A miniature low-poly lighthouse diorama on a rocky island, striped red and ivory lighthouse, balcony and warm gold lantern, tiny keeper cottage with pitched roof, two pine trees and a turquoise water base.
+
+The lighthouse, cottage and trees share a base. Rotate the island to see how the trees sit behind the tower.
+
+[GLB](https://cmotionvideo.com/model3d/examples/island.glb) · [Blender render](https://cmotionvideo.com/model3d/examples/island.jpg) · [8-second MP4](https://cmotionvideo.com/model3d/examples/island.mp4)
+
+### Can Claude Opus 5.6 make 3D models?
+
+Yes. Claude Motion Video uses Claude Opus 5.6 to describe the shapes, positions and materials in a model. Your browser builds the 3D geometry. The lounge chair shows how curved arms and cushions fit together.
+
+### Is this Claude 3D model generator free?
+
+You can try all three samples without signing in. Rotating, recoloring, resizing and downloading the GLB is free. Creating a new model or asking for an AI edit uses credits.
+
+### How many credits does a model cost?
+
+Generating a new 3D model with AI costs 60 credits. Each AI edit to a saved design costs 60 credits. You see the cost before you submit. If generation or an AI edit fails, we return your credits. A single-video pass only covers a video in Studio. See plans and credit packs.
+
+### Do I need Blender or an MCP server?
+
+No. A browser with WebGL 2 lets you preview and adjust your model. To edit it in Blender, download a GLB and choose File → Import → glTF 2.0. We reopened all three sample files in Blender and checked their parts and materials.
+
+### Will an AI edit keep my local changes?
+
+AI edits start from the saved design. Your local color and size changes apply to the downloaded model. Scaling preserves its proportions. Try changing the perfume bottle before downloading it.
+
+### Can I download an STL or use the model for 3D printing?
+
+The model download is a GLB. This tool does not export STL files or check whether a mesh is watertight. Inspect dimensions, gaps and intersections before fabrication. See the modeling limits.
+
+### How do I make a 360° turntable video?
+
+Choose Export 360° MP4 for one silent, 8-second rotation at 1080 × 1080 and 30 frames per second. Export needs WebGL 2 and H.264 encoding through WebCodecs. You can still download a GLB if encoding is unavailable. Watch the lighthouse turntable.
+
+### Is this Anthropic’s Claude 3D Builds?
+
+No. Claude Motion Video is an independent tool that uses Claude Opus 5.6. It is not affiliated with Anthropic. See how the model is built in your browser.

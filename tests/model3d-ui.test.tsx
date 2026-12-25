@@ -60,6 +60,34 @@ const enter = (text: string) => act(async () => {
   prompt().dispatchEvent(new Event('input', { bubbles: true }));
 });
 
+it('realigns a shared example link after the lazy workbench mounts', async () => {
+  const section = document.body.appendChild(document.createElement('section'));
+  section.className = 'model3d-page';
+  const card = section.appendChild(document.createElement('article'));
+  card.id = 'bottle';
+  card.scrollIntoView = vi.fn();
+  history.replaceState(null, '', '/3d-model-generator#bottle');
+  try {
+    await mount(null);
+    expect(card.scrollIntoView).toHaveBeenCalledOnce();
+    expect(location.hash).toBe('#bottle');
+    expect(post).not.toHaveBeenCalled();
+  } finally { history.replaceState(null, '', '/'); }
+});
+
+it('loads the corresponding gallery example without logging in, creating a job or opening the keyboard', async () => {
+  const slot = document.body.appendChild(document.createElement('span'));
+  slot.dataset.modelExample = 'island';
+  await mount(null);
+  await click('Try sample');
+  expect(preview()).toBe(examples[2].scene.title);
+  expect(prompt().value).toBe(examples[2].prompt);
+  expect(document.activeElement).not.toBe(prompt());
+  expect(signIn).not.toHaveBeenCalled();
+  expect(load).not.toHaveBeenCalled();
+  expect(post).not.toHaveBeenCalled();
+});
+
 it('lets guests switch samples for free and preserves their draft across sign-in without submitting it', async () => {
   await mount(null);
   const sample = examples[1];

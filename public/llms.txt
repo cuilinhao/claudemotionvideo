@@ -17,6 +17,10 @@ Independent product. Not affiliated with Anthropic.
 - Pricing: https://cmotionvideo.com/pricing
 
 ## 3D models
+- Original prompts, Blender renders, GLB and 8-second turntable MP4 examples
+  https://cmotionvideo.com/3d-model-generator#examples
+- Try the chair, perfume bottle and lighthouse without signing in.
+  Designed for stylized concepts. Text input only, no STL or precision CAD.
 - Generating a new model or editing a saved design with AI costs 60 credits
   per request. Failed AI requests are refunded. Single-video passes do not apply.
 - Rotate, recolor, scale and download GLB files for free. Export 360° MP4

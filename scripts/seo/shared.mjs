@@ -19,5 +19,5 @@ export const howToSchema = (name, steps) => ({'@type':'HowTo', name, step:steps.
 export function readFaqs(html) {
   const faq = html.match(/<section\b[^>]*id="faq"[^>]*>([\s\S]*?)<\/section>/)?.[1];
   if (!faq) throw new Error('Missing visible FAQ section');
-  return [...faq.matchAll(/<details\b[^>]*>[\s\S]*?<h3>([\s\S]*?)<\/h3>[\s\S]*?<\/summary><p>([\s\S]*?)<\/p><\/details>/g)].map(([,q,a])=>({question:plainText(q),answer:plainText(a)}));
+  return [...faq.matchAll(/<details\b[^>]*>[\s\S]*?<h3>([\s\S]*?)<\/h3>[\s\S]*?<\/summary><p>([\s\S]*?)<\/p><\/details>/g)].map(([,q,a])=>({question:plainText(q),answer:plainText(a.replace(/<\/?a\b[^>]*>/gi, ''))}));
 }

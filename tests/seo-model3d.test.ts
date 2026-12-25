@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import examples from '../src/lib/model3d-samples.json';
 import { JSDOM } from 'jsdom';
 import { describe, expect, it } from 'vitest';
 import { renderModel3dPage } from '../scripts/seo/model3d.mjs';
@@ -35,7 +36,7 @@ describe('3D generator discovery', () => {
 
   it('keeps the 3D work area directly below the introduction and before the FAQ', () => {
     expect(document.documentElement.lang).toBe('en');
-    expect(document.title).toBe('3D Model Generator with Claude Opus 5.6 – GLB & MP4');
+    expect(document.title).toBe('3D Model Generator — Text to 3D with Claude Opus 5.6, GLB & MP4');
     expect(document.querySelectorAll('h1')).toHaveLength(1);
     expect(document.querySelector('h1')?.textContent).toBe('3D Model Generator');
     expect(document.querySelectorAll('#cmv-model3d')).toHaveLength(1);
@@ -44,6 +45,45 @@ describe('3D generator discovery', () => {
     for (const id of ['cmv-account', 'cmv-support']) expect(document.getElementById(id)).toBeTruthy();
     expect(document.querySelector('footer a[href^="mailto:"]')?.getAttribute('href')).toBe('mailto:hello@cmotionvideo.com');
     expect(document.querySelector('main a[href="/opus-5-5-video-generator"]')).toBeTruthy();
+  });
+
+  it('offers three real, downloadable examples even without executing the viewer', () => {
+    expect(document.querySelectorAll('#examples article')).toHaveLength(3);
+    for (const [i, { id, prompt }] of examples.entries()) {
+      const card = document.querySelector('#examples article#' + id)!;
+      const base = '/model3d/examples/' + id;
+      const count = [16, 23, 35][i];
+      expect(card.querySelector('.model3d-prompt')?.lastChild?.textContent).toBe(prompt);
+      expect(card.querySelector('h3 span')?.textContent).toBe(count + ' parts');
+      expect(card.querySelector('[data-model-example]')?.getAttribute('data-model-example')).toBe(id);
+      const player = card.querySelector('video[controls][playsinline][preload="none"]')!;
+      expect(player.getAttribute('poster')).toBe(base + '.jpg');
+      expect(player.getAttribute('src')).toBe(base + '.mp4');
+      for (const ext of ['glb', 'mp4', 'jpg']) {
+        const a = card.querySelector('a[href="' + base + '.' + ext + '"]');
+        expect(a).toBeTruthy();
+        if (ext !== 'jpg') expect(a?.hasAttribute('download')).toBe(true);
+      }
+      const glb = readFileSync('public' + base + '.glb');
+      expect(glb.toString('ascii', 0, 4)).toBe('glTF');
+      expect(glb.readUInt32LE(8)).toBe(glb.length);
+      const scene = JSON.parse(glb.toString('utf8', 20, 20 + glb.readUInt32LE(12)));
+      expect(scene.meshes).toHaveLength(count);
+      expect(scene.buffers).toEqual([{ byteLength: expect.any(Number) }]);
+      expect(readFileSync('public' + base + '.jpg').readUInt16BE(0)).toBe(0xffd8);
+      const video = readFileSync('public' + base + '.mp4');
+      expect(video.toString('ascii', 4, 8)).toBe('ftyp');
+      expect(video.byteLength).toBeLessThan(6 * 1024 * 1024);
+    }
+  });
+
+  it('links answers to real examples, instructions and pricing', () => {
+    expect(document.querySelectorAll('#faq details p a')).toHaveLength(8);
+    expect(document.querySelector('#faq a[href="/pricing#credit-pack"]')).toBeTruthy();
+    for (const link of document.querySelectorAll('main a[href^="#"]')) {
+      expect(document.querySelectorAll(link.getAttribute('href')!)).toHaveLength(1);
+    }
+    expect(html).not.toMatch(/aggregateRating|api\/models3d|APIMart/i);
   });
 
   it('matches URL, description, sharing image and breadcrumb to the tool', () => {
