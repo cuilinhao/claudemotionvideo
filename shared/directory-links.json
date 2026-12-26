@@ -116,5 +116,12 @@
     "title": "BotPages",
     "rel": "noopener",
     "badge": { "src": "https://botpages.net/badge.svg", "width": 74, "height": 20 }
+  },
+  {
+    "name": "Kick Product",
+    "href": "https://kickproduct.com/products/claude-motion-video",
+    "title": "Listed on Kick Product",
+    "rel": "noopener noreferrer",
+    "badge": { "src": "https://kickproduct.com/listedbadge.png", "width": 250, "height": 67 }
   }
 ]
