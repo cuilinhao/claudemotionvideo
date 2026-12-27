@@ -123,5 +123,12 @@
     "title": "Listed on Kick Product",
     "rel": "noopener noreferrer",
     "badge": { "src": "https://kickproduct.com/listedbadge.png", "width": 250, "height": 67 }
+  },
+  {
+    "name": "AIBestTop",
+    "href": "https://aibesttop.com",
+    "title": "Featured on AIBestTop",
+    "rel": "noopener",
+    "badge": { "src": "https://aibesttop.com/badge/badge_light.svg", "width": 200, "height": 54 }
   }
 ]
