@@ -151,5 +151,12 @@
     "href": "https://starthub.zip",
     "title": "starthub.zip",
     "rel": "noopener"
+  },
+  {
+    "name": "Startup Rollcall",
+    "href": "https://startuprollcall.com/product/cmotionvideo.com?utm_source=cmotionvideo.com",
+    "title": "cmotionvideo.com - Listed on Startup Rollcall",
+    "rel": "noopener",
+    "badge": { "src": "https://startuprollcall.com/badges/light.webp", "width": 224, "height": 36 }
   }
 ]
