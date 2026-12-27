@@ -135,5 +135,15 @@
     "name": "ShowMySites",
     "href": "https://www.showmysites.com",
     "rel": "noopener"
+  },
+  {
+    "name": "Dang.ai",
+    "href": "https://dang.ai",
+    "rel": "noopener"
+  },
+  {
+    "name": "Twelve Tools",
+    "href": "https://twelve.tools",
+    "rel": "noopener"
   }
 ]
