@@ -130,5 +130,10 @@
     "title": "Featured on AIBestTop",
     "rel": "noopener",
     "badge": { "src": "https://aibesttop.com/badge/badge_light.svg", "width": 200, "height": 54 }
+  },
+  {
+    "name": "ShowMySites",
+    "href": "https://www.showmysites.com",
+    "rel": "noopener"
   }
 ]
