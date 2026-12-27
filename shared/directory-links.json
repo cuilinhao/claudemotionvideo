@@ -158,5 +158,12 @@
     "title": "cmotionvideo.com - Listed on Startup Rollcall",
     "rel": "noopener",
     "badge": { "src": "https://startuprollcall.com/badges/light.webp", "width": 224, "height": 36 }
+  },
+  {
+    "name": "Thank John",
+    "href": "https://thankjohn.com",
+    "title": "Featured on Thank John",
+    "rel": "noopener",
+    "badge": { "src": "https://thankjohn.com/badge-dark.svg", "height": 54 }
   }
 ]
