@@ -165,5 +165,12 @@
     "title": "Featured on Thank John",
     "rel": "noopener",
     "badge": { "src": "https://thankjohn.com/badge-dark.svg", "height": 54 }
+  },
+  {
+    "name": "Another Directory",
+    "href": "https://another.directory/tools/claude-motion-video",
+    "title": "Listed on Another Directory",
+    "rel": "noopener",
+    "badge": { "src": "https://another.directory/badges/listed-light.svg", "width": 214, "height": 48 }
   }
 ]
