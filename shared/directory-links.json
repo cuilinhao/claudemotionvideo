@@ -184,5 +184,12 @@
     "title": "Featured on Launching Directory",
     "rel": "noopener noreferrer",
     "badge": { "src": "https://www.launchingdirectory.com/badge/dark.svg", "width": 200, "height": 54 }
+  },
+  {
+    "name": "Turbo0",
+    "href": "https://turbo0.com/item/claude-motion-video",
+    "title": "Listed on Turbo0",
+    "rel": "noopener noreferrer",
+    "badge": { "src": "https://img.turbo0.com/badge-listed-light.svg", "width": 162, "height": 54 }
   }
 ]
