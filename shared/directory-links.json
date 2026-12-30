@@ -172,5 +172,17 @@
     "title": "Listed on Another Directory",
     "rel": "noopener",
     "badge": { "src": "https://another.directory/badges/listed-light.svg", "width": 214, "height": 48 }
+  },
+  {
+    "name": "AIDive",
+    "href": "https://aidive.org/ai/claude-motion-video",
+    "rel": "noopener noreferrer"
+  },
+  {
+    "name": "Launching Directory",
+    "href": "https://www.launchingdirectory.com",
+    "title": "Featured on Launching Directory",
+    "rel": "noopener noreferrer",
+    "badge": { "src": "https://www.launchingdirectory.com/badge/dark.svg", "width": 200, "height": 54 }
   }
 ]
