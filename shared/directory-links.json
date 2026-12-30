@@ -191,5 +191,12 @@
     "title": "Listed on Turbo0",
     "rel": "noopener noreferrer",
     "badge": { "src": "https://img.turbo0.com/badge-listed-light.svg", "width": 162, "height": 54 }
+  },
+  {
+    "name": "TheToolsVerse",
+    "href": "https://thetoolsverse.com",
+    "title": "Featured on TheToolsVerse — AI Tools Directory",
+    "rel": "noopener",
+    "badge": { "src": "https://thetoolsverse.com/badges/toolsverse-dark.png", "width": 300, "height": 80 }
   }
 ]
