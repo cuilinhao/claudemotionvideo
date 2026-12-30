@@ -198,5 +198,12 @@
     "title": "Featured on TheToolsVerse — AI Tools Directory",
     "rel": "noopener",
     "badge": { "src": "https://thetoolsverse.com/badges/toolsverse-dark.png", "width": 300, "height": 80 }
+  },
+  {
+    "name": "GlobalDev",
+    "href": "https://globaldev.store/site/cmotionvideo.com",
+    "title": "Featured on GlobalDev",
+    "rel": "noopener",
+    "badge": { "src": "https://globaldev.store/badge/cmotionvideo.com.svg?theme=dark", "width": 200, "height": 48 }
   }
 ]
